@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://dr5qy2ysgs47e" path="res://scripts/main.gd" id="1_rvslj"]
 [ext_resource type="Script" uid="uid://drgn7unqb3q8v" path="res://scripts/score_manager.gd" id="3_0bbpv"]
 [ext_resource type="Script" uid="uid://djwmp7nymvvqe" path="res://scripts/hud.gd" id="4_rarhs"]
+[ext_resource type="StyleBox" uid="uid://cmitfq6ltfohj" path="res://ui/panel_style.tres" id="5_c01mt"]
+[ext_resource type="PackedScene" uid="uid://d1g2nw2kyahr1" path="res://scenes/RewardSlot.tscn" id="5_vcsgt"]
 
 [node name="Main" type="Node2D" unique_id=709719992]
 script = ExtResource("1_rvslj")
@@ -18,8 +20,13 @@ script = ExtResource("4_rarhs")
 
 [node name="ResultPanel" type="PanelContainer" parent="HUD" unique_id=755306227]
 unique_name_in_owner = true
-offset_right = 40.0
-offset_bottom = 40.0
+z_index = 10
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -141.0
+offset_right = 76.0
+grow_vertical = 0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HUD/ResultPanel" unique_id=2089810863]
 layout_mode = 2
@@ -109,9 +116,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.8
 mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_c01mt")
 
 [node name="RewardsVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel" unique_id=213822947]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="RewardsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox" unique_id=494688775]
 layout_mode = 2
@@ -119,6 +128,28 @@ text = "REWARDS"
 
 [node name="RewardsContainer" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox" unique_id=1139645769]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="RewardSlot0" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=1476522607 instance=ExtResource("5_vcsgt")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+
+[node name="RewardSlot1" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=797155361 instance=ExtResource("5_vcsgt")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+
+[node name="RewardSlot2" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=1823120338 instance=ExtResource("5_vcsgt")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+
+[node name="RewardSlot3" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=461501076 instance=ExtResource("5_vcsgt")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
 
 [node name="CenterColumn" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow" unique_id=414309905]
 layout_mode = 2
@@ -142,6 +173,7 @@ mouse_filter = 2
 
 [node name="EncounterPanel" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn" unique_id=585821456]
 layout_mode = 2
+theme_override_styles/panel = ExtResource("5_c01mt")
 
 [node name="EncounterVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel" unique_id=1489527796]
 layout_mode = 2
@@ -160,6 +192,7 @@ layout_mode = 2
 
 [node name="ShopPanel" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn" unique_id=1741846055]
 layout_mode = 2
+theme_override_styles/panel = ExtResource("5_c01mt")
 
 [node name="ShopVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel" unique_id=1748185549]
 layout_mode = 2
@@ -191,6 +224,7 @@ layout_mode = 2
 [node name="NotesPanel" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn" unique_id=193123568]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("5_c01mt")
 
 [node name="NotesVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel" unique_id=335101515]
 layout_mode = 2
@@ -206,11 +240,188 @@ size_flags_vertical = 3
 [node name="NotesContent" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll" unique_id=991692658]
 layout_mode = 2
 
+[node name="ColorStatsGrid" type="GridContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=2000212449]
+layout_mode = 2
+columns = 7
+
+[node name="HeaderEmpty" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1266610640]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HeaderProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1363345834]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Prob."
+
+[node name="HeaderEmpty2" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1300475063]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HeaderBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=261533615]
+unique_name_in_owner = true
+layout_mode = 2
+text = "BONUS"
+
+[node name="HeaderEmpty3" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1578387600]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HeaderMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=142889263]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MULTI"
+
+[node name="HeaderEmpty4" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1386662058]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RedLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1444222511]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rojo"
+
+[node name="RedProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=91946789]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="RedProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1592117029]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="RedBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1757230521]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="RedBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1290373570]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="RedMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=581205000]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="RedMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=791117182]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="GreenLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=115683712]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Verde"
+
+[node name="GreenProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2117123244]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="GreenProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2116254556]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="GreenBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1707314482]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="GreenBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1845519680]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="GreenMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1975111502]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="GreenMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1484458014]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="BlueLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2054316954]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Azul"
+
+[node name="BlueProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=396734762]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="BlueProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1595872443]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="BlueBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=687413108]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="BlueBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=425748528]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="BlueMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=127118747]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="BlueMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=278780994]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="YellowLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1020977174]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Amarillo"
+
+[node name="YellowProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2073815346]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="YellowProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=342039154]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="YellowBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=120536218]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="YellowBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1430814831]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="YellowMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1568250659]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0%"
+
+[node name="YellowMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=787237785]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
 [node name="ColorLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=328245603]
+visible = false
 layout_mode = 2
 text = "COLORES"
 
 [node name="ColorsInfo" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=379503113]
+visible = false
 layout_mode = 2
 
 [node name="ColorProbabilitiesLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorsInfo" unique_id=1305507740]
@@ -236,6 +447,11 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="ScoringLevelFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo" unique_id=3803489]
+unique_name_in_owner = true
+layout_mode = 2
+
+[connection signal="color_stat_changed" from="Board" to="." method="_on_board_color_stat_changed"]
 [connection signal="resolution_completed" from="Board" to="." method="_on_board_resolution_for_discovery"]
 [connection signal="resolution_completed" from="Board" to="ScoreManager" method="_on_board_resolution_completed"]
 [connection signal="turn_completed" from="Board" to="." method="_on_board_turn_completed"]

@@ -5,10 +5,53 @@ extends CanvasLayer
 @onready var result_panel: PanelContainer = %ResultPanel
 @onready var result_label: Label = %ResultLabel
 
-@onready var color_probabilities_label: Label = %ColorProbabilitiesLabel
-@onready var bonus_probabilities_label: Label = %BonusProbabilitiesLabel
-@onready var multi_probabilities_label: Label = %MultiProbabilitiesLabel
+#@onready var color_probabilities_label: Label = %ColorProbabilitiesLabel
+#@onready var bonus_probabilities_label: Label = %BonusProbabilitiesLabel
+#@onready var multi_probabilities_label: Label = %MultiProbabilitiesLabel
+@onready var probability_labels: Array[Label] = [
+	%RedProbability,
+	%GreenProbability,
+	%BlueProbability,
+	%YellowProbability
+]
+
+@onready var bonus_labels: Array[Label] = [
+	%RedBonus,
+	%GreenBonus,
+	%BlueBonus,
+	%YellowBonus
+]
+
+@onready var multi_labels: Array[Label] = [
+	%RedMulti,
+	%GreenMulti,
+	%BlueMulti,
+	%YellowMulti
+]
+
+@onready var probability_feedback_labels: Array[Label] = [
+	%RedProbabilityFeedback,
+	%GreenProbabilityFeedback,
+	%BlueProbabilityFeedback,
+	%YellowProbabilityFeedback
+]
+
+@onready var bonus_feedback_labels: Array[Label] = [
+	%RedBonusFeedback,
+	%GreenBonusFeedback,
+	%BlueBonusFeedback,
+	%YellowBonusFeedback
+]
+
+@onready var multi_feedback_labels: Array[Label] = [
+	%RedMultiFeedback,
+	%GreenMultiFeedback,
+	%BlueMultiFeedback,
+	%YellowMultiFeedback
+]
+
 @onready var scoring_levels_label: Label = %ScoringLevelsLabel
+@onready var scoring_level_feedback_label: Label = %ScoringLevelFeedbackLabel
 
 @onready var encounter_label: Label = %EncounterLabel
 @onready var boss_title_label: Label = %BossTitleLabel
@@ -29,6 +72,13 @@ extends CanvasLayer
 	%UpgradeButton0,
 	%UpgradeButton1,
 	%UpgradeButton2,
+]
+
+@onready var reward_slots: Array = [
+	%RewardSlot0,
+	%RewardSlot1,
+	%RewardSlot2,
+	%RewardSlot3
 ]
 
 signal restart_requested
@@ -70,40 +120,82 @@ func set_moves_remaining(moves_remaining: int) -> void:
 	moves_label.text = "Movimientos: " + str(moves_remaining)
 
 
+#func set_color_probabilities(probabilities: Array[float]) -> void:
+	#var text: String = ""
+	#
+	#for color_id in range(probabilities.size()):
+		#var percentage: float = probabilities[color_id] * 100.0
+		#text += "%s %.1f %%\n" % [ COLOR_NAMES[color_id], percentage ]
+	#
+	#color_probabilities_label.text = str(text)
+
+
 func set_color_probabilities(probabilities: Array[float]) -> void:
-	var text: String = ""
-	
 	for color_id in range(probabilities.size()):
 		var percentage: float = probabilities[color_id] * 100.0
-		text += "%s %.1f %%\n" % [ COLOR_NAMES[color_id], percentage ]
-	
-	color_probabilities_label.text = str(text)
+		probability_labels[color_id].text = "%.1f%%" % percentage
+
+
+#func set_bonus_gem_chances(chances: Array[float]) -> void:
+	#var text: String = ""
+#
+	#for color_id in range(chances.size()):
+		#var percentage: float = chances[color_id] * 100.0
+		#text += "BONUS %s: %.1f %%\n" % [
+			#COLOR_NAMES[color_id],
+			#percentage
+		#]
+#
+	#bonus_probabilities_label.text = text
 
 
 func set_bonus_gem_chances(chances: Array[float]) -> void:
-	var text: String = ""
-
 	for color_id in range(chances.size()):
 		var percentage: float = chances[color_id] * 100.0
-		text += "BONUS %s: %.1f %%\n" % [
-			COLOR_NAMES[color_id],
-			percentage
-		]
+		bonus_labels[color_id].text = "%.1f%%" % percentage
 
-	bonus_probabilities_label.text = text
+
+#func set_multi_gem_chances(chances: Array[float]) -> void:
+	#var text: String = ""
+#
+	#for color_id in range(chances.size()):
+		#var percentage: float = chances[color_id] * 100.0
+		#text += "MULTI %s: %.1f %%\n" % [
+			#COLOR_NAMES[color_id],
+			#percentage
+		#]
+#
+	#multi_probabilities_label.text = text
 
 
 func set_multi_gem_chances(chances: Array[float]) -> void:
-	var text: String = ""
-
 	for color_id in range(chances.size()):
 		var percentage: float = chances[color_id] * 100.0
-		text += "MULTI %s: %.1f %%\n" % [
-			COLOR_NAMES[color_id],
-			percentage
-		]
+		multi_labels[color_id].text = "%.1f%%" % percentage
 
-	multi_probabilities_label.text = text
+
+func show_color_stat_feedback(
+	stat: Board.ColorStat,
+	color_id: int
+) -> void:
+	var target_label: Label
+
+	match stat:
+		Board.ColorStat.WEIGHT:
+			target_label = probability_feedback_labels[color_id]
+
+		Board.ColorStat.BONUS:
+			target_label = bonus_feedback_labels[color_id]
+
+		Board.ColorStat.MULTI:
+			target_label = multi_feedback_labels[color_id]
+
+		_:
+			return
+
+	target_label.text = "+"
+	await get_tree().create_timer(0.8).timeout
+	target_label.text = ""
 
 
 func set_scoring_levels(levels: Dictionary) -> void:
@@ -116,6 +208,29 @@ func set_scoring_levels(levels: Dictionary) -> void:
 		]
 
 	scoring_levels_label.text = text
+
+
+func show_scoring_level_feedback(source: int, amount: int) -> void:
+	if source < 0 or source >= SCORING_SOURCE_NAMES.size():
+		return
+
+	var level_text: String
+
+	if amount == 1:
+		level_text = "+1 nivel"
+	else:
+		level_text = "+%d niveles" % amount
+
+	scoring_level_feedback_label.text = "%s: %s" % [
+		SCORING_SOURCE_NAMES[source],
+		level_text
+	]
+
+	scoring_level_feedback_label.visible = true
+
+	await get_tree().create_timer(0.8).timeout
+
+	scoring_level_feedback_label.visible = false
 
 
 func set_encounter(current_encounter: int, is_special: bool) -> void:
@@ -221,6 +336,34 @@ func set_reward_options(options: Array[RewardDefinition]) -> void:
 			button.show()
 		else:
 			button.hide()
+
+
+func set_reward_slot(
+	slot_index: int,
+	title: String,
+	tooltip: String,
+	state_text: String
+) -> void:
+	if slot_index < 0 or slot_index >= reward_slots.size():
+		return
+
+	reward_slots[slot_index].set_reward_name(title)
+	reward_slots[slot_index].set_reward_tooltip(tooltip)
+	reward_slots[slot_index].set_reward_state(state_text)
+
+
+func clear_reward_slots() -> void:
+	for slot in reward_slots:
+		slot.set_reward_name("VACÍO")
+		slot.set_reward_tooltip("")
+		slot.set_reward_state("")
+
+
+func show_reward_slot_feedback(slot_index: int, text: String) -> void:
+	if slot_index < 0 or slot_index >= reward_slots.size():
+		return
+
+	reward_slots[slot_index].show_feedback(text)
 
 
 func show_modifier_replacement_options(

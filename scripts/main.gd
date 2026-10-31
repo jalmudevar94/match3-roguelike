@@ -17,6 +17,7 @@ const COLOR_NAMES: Array[String] = [
 @onready var board: Board = $Board
 @onready var hud = $HUD
 @onready var score_manager = $ScoreManager
+@onready var center_column: Control = $HUD/GameUI/MarginContainer/VBoxContainer/MainRow/CenterColumn
 
 var run_state: RunState = RunState.new()
 var reward_selector: RewardSelector = RewardSelector.new()
@@ -91,38 +92,65 @@ func _ready() -> void:
 	_select_new_block_boss()
 	_start_new_run_log()
 	_start_encounter()
+	
+	call_deferred("_center_board_in_ui")
+
+
+#func _load_reward_resources(path: String) -> void:
+	#var dir := DirAccess.open(path)
+#
+	#if dir == null:
+		#push_error("No se pudo abrir la carpeta de rewards: " + path)
+		#return
+#
+	#dir.list_dir_begin()
+#
+	#var file_name := dir.get_next()
+#
+	#while file_name != "":
+		#if dir.current_is_dir():
+			#if not file_name.begins_with("."):
+				#_load_reward_resources(path.path_join(file_name))
+#
+		#elif file_name.get_extension() == "tres":
+			#var reward := load(path.path_join(file_name)) as RewardDefinition
+#
+			#if reward == null:
+				#push_error(
+					#"El resource no es RewardDefinition: "
+					#+ path.path_join(file_name)
+				#)
+			#else:
+				#_add_reward_to_pool(reward)
+#
+		#file_name = dir.get_next()
+#
+	#dir.list_dir_end()
 
 
 func _load_reward_resources(path: String) -> void:
-	var dir := DirAccess.open(path)
+	var entries: PackedStringArray = ResourceLoader.list_directory(path)
 
-	if dir == null:
-		push_error("No se pudo abrir la carpeta de rewards: " + path)
-		return
+	for entry in entries:
+		if entry.ends_with("/"):
+			_load_reward_resources(path.path_join(entry.trim_suffix("/")))
+			continue
 
-	dir.list_dir_begin()
+		if entry.get_extension() != "tres":
+			continue
 
-	var file_name := dir.get_next()
+		var reward := ResourceLoader.load(
+			path.path_join(entry)
+		) as RewardDefinition
 
-	while file_name != "":
-		if dir.current_is_dir():
-			if not file_name.begins_with("."):
-				_load_reward_resources(path.path_join(file_name))
+		if reward == null:
+			push_error(
+				"El resource no es RewardDefinition: "
+				+ path.path_join(entry)
+			)
+			continue
 
-		elif file_name.get_extension() == "tres":
-			var reward := load(path.path_join(file_name)) as RewardDefinition
-
-			if reward == null:
-				push_error(
-					"El resource no es RewardDefinition: "
-					+ path.path_join(file_name)
-				)
-			else:
-				_add_reward_to_pool(reward)
-
-		file_name = dir.get_next()
-
-	dir.list_dir_end()
+		_add_reward_to_pool(reward)
 
 
 func _add_reward_to_pool(reward: RewardDefinition) -> void:
@@ -178,6 +206,7 @@ func _start_encounter() -> void:
 	hud.set_bonus_gem_chances(board.get_bonus_gem_chances())
 	hud.set_multi_gem_chances(board.get_multi_gem_chances())
 	hud.set_scoring_levels(score_manager.get_scoring_levels())
+	_update_reward_slots_ui()
 	hud.set_encounter(current_encounter, current_encounter_type == EncounterType.SPECIAL)
 	if block_boss != null:
 		hud.set_block_boss(
@@ -566,6 +595,8 @@ func _continue_after_encounter() -> void:
 			board.reset_build()
 			score_manager.reset_build()
 			run_state.reset()
+			
+			_update_reward_slots_ui()
 
 			upgrade_roll_count = 0
 			current_upgrade_options.clear()
@@ -649,6 +680,7 @@ func _on_hud_reward_selected(option_index: int) -> void:
 
 		_apply_reward(reward_to_add)
 		_record_reward_acquired(reward_to_add)
+		_update_reward_slots_ui()
 
 		await _finish_reward_selection()
 		return
@@ -671,6 +703,7 @@ func _on_hud_reward_selected(option_index: int) -> void:
 
 	_apply_reward(reward)
 	_record_reward_acquired(reward)
+	_update_reward_slots_ui()
 
 	await _finish_reward_selection()
 
@@ -980,7 +1013,7 @@ func _remove_modifier(slot_index: int) -> void:
 
 
 func _get_reward_definition(reward_id: String) -> RewardDefinition:
-	for reward in reward_pool:
+	for reward in reward_pool + milestone_reward_pool + upgrade_reward_pool:
 		if reward.id == reward_id:
 			return reward
 
@@ -1008,6 +1041,58 @@ func _finish_reward_selection() -> void:
 	current_reward_options.clear()
 
 	await _continue_after_encounter()
+
+
+func _update_reward_slots_ui() -> void:
+	hud.clear_reward_slots()
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		var modifier: ModifierInstance = run_state.modifier_slots[slot_index]
+
+		if modifier == null:
+			continue
+
+		var title: String = modifier.modifier_id
+		var tooltip_lines: Array[String] = []
+		var state_text: String = ""
+
+		var is_first_reward: bool = true
+
+		for reward_id in modifier.reward_counts:
+			var reward: RewardDefinition = _get_reward_definition(reward_id)
+
+			if reward == null:
+				continue
+
+			var count: int = int(modifier.reward_counts[reward_id])
+
+			if is_first_reward:
+				title = reward.title
+				is_first_reward = false
+
+			var reward_title: String = reward.title
+
+			if count > 1:
+				reward_title += " x%d" % count
+
+			tooltip_lines.append(
+				"%s\n%s" % [
+					reward_title,
+					reward.description
+				]
+			)
+		
+		if modifier.state.has("charges"):
+			state_text = "Cargas: %d" % int(modifier.state["charges"])
+		elif modifier.state.has("accumulated_growth"):
+			state_text = "+%d acumulado" % int(modifier.state["accumulated_growth"])
+
+		hud.set_reward_slot(
+			slot_index,
+			title,
+			"\n\n".join(tooltip_lines),
+			state_text
+		)
 
 
 func _on_board_resolution_for_discovery(
@@ -1063,6 +1148,8 @@ func _on_score_manager_match_4_multiplier_grown(color_id: int, amount: float) ->
 					modifier.state["accumulated_growth"] = (
 						accumulated_growth + amount
 					)
+					
+					_update_reward_slots_ui()
 
 					print(
 						"Growth acumulado del modificador ",
@@ -1096,6 +1183,20 @@ func _on_score_manager_bombs_scored(detonated_bomb_count: int) -> void:
 	modifier.state["charges"] = current_charges + gained_charges
 
 	score_manager.add_bomb_gem_points_bonus(gained_charges)
+	
+	_update_reward_slots_ui()
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			var feedback_text: String
+			if gained_charges == 1:
+				feedback_text = "+1 carga"
+			else:
+				feedback_text = "+%d cargas" % gained_charges
+			hud.show_reward_slot_feedback(
+				slot_index,
+				feedback_text
+			)
+			break
 
 	#print(
 		#"Pólvora | cargas: ",
@@ -1120,6 +1221,8 @@ func _on_score_manager_l_shape_score_grown(amount: int) -> void:
 	modifier.state["accumulated_growth"] = (
 		accumulated_growth + amount
 	)
+	
+	_update_reward_slots_ui()
 
 
 func _on_score_manager_t_shape_score_grown(amount: int) -> void:
@@ -1137,6 +1240,8 @@ func _on_score_manager_t_shape_score_grown(amount: int) -> void:
 	modifier.state["accumulated_growth"] = (
 		accumulated_growth + amount
 	)
+	
+	_update_reward_slots_ui()
 
 
 func _on_score_manager_cross_shape_score_grown(amount: int) -> void:
@@ -1154,6 +1259,8 @@ func _on_score_manager_cross_shape_score_grown(amount: int) -> void:
 	modifier.state["accumulated_growth"] = (
 		accumulated_growth + amount
 	)
+	
+	_update_reward_slots_ui()
 
 
 func _on_score_manager_bonus_gems_scored(count: int) -> void:
@@ -1173,6 +1280,8 @@ func _on_score_manager_bonus_gems_scored(count: int) -> void:
 	modifier.state["charges"] = current_charges + gained_charges
 
 	score_manager.add_bonus_gem_points_bonus(gained_charges)
+	
+	_update_reward_slots_ui()
 
 	#print(
 		#"BONUS | cargas: ",
@@ -1182,8 +1291,9 @@ func _on_score_manager_bonus_gems_scored(count: int) -> void:
 	#)
 
 
-func _on_score_manager_scoring_level_changed(_source: int, _new_level: int) -> void:
+func _on_score_manager_scoring_level_changed(source: int, _new_level: int, amount: int) -> void:
 	hud.set_scoring_levels(score_manager.get_scoring_levels())
+	hud.show_scoring_level_feedback(source, amount)
 
 
 func _on_hud_upgrade_roll_requested() -> void:
@@ -1214,3 +1324,42 @@ func _on_hud_upgrade_selected(option_index: int) -> void:
 
 	current_upgrade_options.clear()
 	hud.clear_upgrade_options()
+
+
+func _center_board_in_ui() -> void:
+	var board_pixel_size := Vector2(
+		Board.BOARD_SIZE * Board.TILE_SIZE,
+		Board.BOARD_SIZE * Board.TILE_SIZE
+	)
+
+	var center_rect := center_column.get_global_rect()
+
+	var board_content_top_left := (
+		center_rect.position
+		+ (center_rect.size - board_pixel_size) / 2.0
+	)
+
+	board.position = (
+		board_content_top_left
+		- Board.BOARD_OFFSET
+	)
+
+
+func _on_board_color_stat_changed(stat: Board.ColorStat, color_id: int, _amount: float) -> void:
+	match stat:
+		Board.ColorStat.WEIGHT:
+			hud.set_color_probabilities(
+				board.get_effective_color_probabilities()
+			)
+
+		Board.ColorStat.BONUS:
+			hud.set_bonus_gem_chances(
+				board.get_bonus_gem_chances()
+			)
+
+		Board.ColorStat.MULTI:
+			hud.set_multi_gem_chances(
+				board.get_multi_gem_chances()
+			)
+
+	hud.show_color_stat_feedback(stat, color_id)

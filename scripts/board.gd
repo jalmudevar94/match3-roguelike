@@ -55,6 +55,7 @@ var bomb_on_match_CROSS: bool = false
 	0.0  # Amarillo
 ]
 
+
 signal turn_completed
 signal resolution_completed(
 	match_results: Array[MatchResult],
@@ -65,6 +66,17 @@ signal resolution_completed(
 	chained_bomb_count: int,
 	is_cascade: bool
 )
+signal color_stat_changed(
+	stat: ColorStat,
+	color_id: int,
+	amount: float
+)
+
+enum ColorStat {
+	WEIGHT,
+	BONUS,
+	MULTI,
+}
 
 func _ready() -> void:
 	initial_color_weights = color_weights.duplicate()
@@ -954,6 +966,8 @@ func add_color_weight(color_id: int, amount: int) -> void:
 	assert(amount > 0, "El aumento de peso debe ser positivo")
 
 	color_weights[color_id] += amount
+	
+	color_stat_changed.emit(ColorStat.WEIGHT, color_id, float(amount))
 
 
 func add_special_type_chance(
@@ -1000,6 +1014,7 @@ func add_bonus_gem_chance(color_id: int, amount: float) -> void:
 		color_id,
 		amount
 	)
+	color_stat_changed.emit(ColorStat.BONUS, color_id, amount)
 
 
 func add_multi_gem_chance(color_id: int, amount: float) -> void:
@@ -1008,6 +1023,7 @@ func add_multi_gem_chance(color_id: int, amount: float) -> void:
 		color_id,
 		amount
 	)
+	color_stat_changed.emit(ColorStat.MULTI, color_id, amount)
 
 
 func enable_bomb_on_match_4() -> void:	

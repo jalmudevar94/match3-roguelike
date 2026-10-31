@@ -29,13 +29,13 @@ func set_color_id(new_color_id: int) -> void:
 func _update_visual() -> void:
 	match color_id:
 		0:
-			$Sprite2D.modulate = Color.RED
+			$Sprite2D.modulate = Color("#D94A4A")
 		1:
-			$Sprite2D.modulate = Color.GREEN
+			$Sprite2D.modulate = Color("#3FAE5A")
 		2:
-			$Sprite2D.modulate = Color.BLUE
+			$Sprite2D.modulate = Color("#4B6FE8")
 		3:
-			$Sprite2D.modulate = Color.YELLOW
+			$Sprite2D.modulate = Color("#D6C84A")
 	if is_selected:
 		sprite.scale = Vector2(1.1, 1.1)
 	else:

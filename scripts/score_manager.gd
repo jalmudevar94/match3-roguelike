@@ -109,7 +109,7 @@ signal l_shape_score_grown(amount: int)
 signal t_shape_score_grown(amount: int)
 signal cross_shape_score_grown(amount: int)
 signal bonus_gems_scored(count: int)
-signal scoring_level_changed(source: ScoringSource, new_level:int)
+signal scoring_level_changed(source: ScoringSource, new_level: int, amount: int)
 
 
 func _get_score_for_match(match_result: MatchResult) -> int:
@@ -573,7 +573,7 @@ func add_scoring_level(
 
 	scoring_levels[source] += amount
 
-	scoring_level_changed.emit(source, scoring_levels[source])
+	scoring_level_changed.emit(source, scoring_levels[source], amount)
 
 
 func reset_scoring_levels() -> void:
