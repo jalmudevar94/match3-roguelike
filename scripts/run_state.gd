@@ -10,6 +10,9 @@ var modifier_slots: Array[ModifierInstance] = []
 var coins: int = 0
 
 
+signal coins_changed(new_amount: int, gained_amount: int)
+
+
 func _init() -> void:
 	modifier_slots.resize(MODIFIER_SLOT_COUNT)
 
@@ -97,6 +100,7 @@ func reset() -> void:
 
 func add_coins(amount: int) -> void:
 	coins += amount
+	coins_changed.emit(coins, amount)
 
 
 func spend_coins(amount: int) -> bool:

@@ -110,30 +110,44 @@ signal t_shape_score_grown(amount: int)
 signal cross_shape_score_grown(amount: int)
 signal bonus_gems_scored(count: int)
 signal scoring_level_changed(source: ScoringSource, new_level: int, amount: int)
+signal match_score_multiplier_changed(color_id: int,new_multiplier: float,amount: float)
 
 
-func _get_score_for_match(match_result: MatchResult) -> int:
-	var base_score: int = 0
+#func _get_score_for_match(match_result: MatchResult) -> int:
+	#var base_score: int = 0
+#
+	#match match_result.length:
+		#3:
+			#base_score = get_level_adjusted_base_score(
+				#ScoringSource.MATCH_3
+			#)
+#
+		#4:
+			#base_score = get_level_adjusted_base_score(
+				#ScoringSource.MATCH_4
+			#)
+#
+		#_:
+			#if match_result.length >= 5:
+				#base_score = get_scoring_source_base_score(
+					#ScoringSource.MATCH_5_PLUS,
+					#match_result.length
+				#)
+#
+	#return int(base_score * match_score_multipliers[match_result.color_id])
 
-	match match_result.length:
-		3:
-			base_score = get_level_adjusted_base_score(
-				ScoringSource.MATCH_3
-			)
 
-		4:
-			base_score = get_level_adjusted_base_score(
-				ScoringSource.MATCH_4
-			)
+func _get_base_score_for_match(match_result: MatchResult) -> int:
+	var scoring_source: ScoringSource = (
+		_get_scoring_source_for_match_length(
+			match_result.length
+		)
+	)
 
-		_:
-			if match_result.length >= 5:
-				base_score = get_scoring_source_base_score(
-					ScoringSource.MATCH_5_PLUS,
-					match_result.length
-				)
-
-	return int(base_score * match_score_multipliers[match_result.color_id])
+	return get_scoring_source_base_score(
+		scoring_source,
+		match_result.length
+	)
 
 
 func reset_score() -> void:
@@ -163,6 +177,7 @@ func _on_board_resolution_completed(
 		ScoreEventType.MATCH_4: 0,
 		ScoreEventType.MATCH_5_PLUS: 0
 	}
+	var normal_match_events: Array[Dictionary] = []
 	var matches_in_shapes: Array[MatchResult] = []
 	var shape_events: Array[Dictionary] = []
 	var l_count: int = 0
@@ -298,12 +313,43 @@ func _on_board_resolution_completed(
 		if matches_in_shapes.has(match_result):
 			continue
 
-		var current_match_score: int = _get_score_for_match(match_result)
-		
-		var multi_multiplier: float = _get_multi_multiplier_for_gems(match_result.gems)
+		#var current_match_score: int = _get_score_for_match(match_result)
+		#
+		#var multi_multiplier: float = _get_multi_multiplier_for_gems(match_result.gems)
+#
+		#current_match_score = roundi(
+			#current_match_score
+			#* multi_multiplier
+			#* current_cascade_multiplier
+		#)
+#
+		#current_match_score += current_cascade_bonus
 
-		current_match_score = roundi(
-			current_match_score
+		#match_score += current_match_score
+		
+		var scoring_source: ScoringSource = (
+			_get_scoring_source_for_match_length(
+				match_result.length
+			)
+		)
+
+		var base_score: int = _get_base_score_for_match(
+			match_result
+		)
+
+		var color_multiplier: float = (
+			match_score_multipliers[match_result.color_id]
+		)
+
+		var multi_multiplier: float = (
+			_get_multi_multiplier_for_gems(
+				match_result.gems
+			)
+		)
+
+		var current_match_score: int = roundi(
+			base_score
+			* color_multiplier
 			* multi_multiplier
 			* current_cascade_multiplier
 		)
@@ -312,11 +358,11 @@ func _on_board_resolution_completed(
 
 		match_score += current_match_score
 
-		var scoring_source: ScoringSource = (
-			_get_scoring_source_for_match_length(
-				match_result.length
-			)
-		)
+		#var scoring_source: ScoringSource = (
+			#_get_scoring_source_for_match_length(
+				#match_result.length
+			#)
+		#)
 		
 		var event_type: ScoreEventType
 
@@ -329,6 +375,31 @@ func _on_board_resolution_completed(
 
 			ScoringSource.MATCH_5_PLUS:
 				event_type = ScoreEventType.MATCH_5_PLUS
+		
+		var active_modifiers: Array[StringName] = []
+		if not is_equal_approx(color_multiplier, 1.0):
+			active_modifiers.append(&"color")
+		if not is_equal_approx(multi_multiplier, 1.0):
+			active_modifiers.append(&"multi")
+		if not is_equal_approx(current_cascade_multiplier, 1.0):
+			active_modifiers.append(&"cascade")
+		if current_cascade_bonus != 0:
+			active_modifiers.append(&"cascade_bonus")
+		
+		normal_match_events.append({
+			"type": event_type,
+			"count": 1,
+			"score": current_match_score,
+			"active_modifiers": active_modifiers,
+			"details": {
+				"base_score": base_score,
+				"color_multiplier": color_multiplier,
+				"multi_multiplier": multi_multiplier,
+				"cascade_multiplier": current_cascade_multiplier,
+				"cascade_bonus": current_cascade_bonus
+			}
+		})
+		
 		normal_match_scores[event_type] += current_match_score
 		normal_match_counts[event_type] += 1
 
@@ -433,10 +504,17 @@ func _on_board_resolution_completed(
 		if count == 0:
 			continue
 
+		var event_matches: Array[Dictionary] = []
+
+		for match_event in normal_match_events:
+			if match_event["type"] == event_type:
+				event_matches.append(match_event)
+
 		score_events.append({
 			"type": event_type,
 			"count": count,
-			"score": normal_match_scores[event_type]
+			"score": normal_match_scores[event_type],
+			"matches": event_matches
 		})
 	
 	for shape_event in shape_events:
@@ -467,6 +545,7 @@ func _on_board_resolution_completed(
 		score_events.append(cascade_special_type_event)
 	
 	for event in score_events:
+		print("FINAL SCORE EVENT: ", event)
 		score_event_created.emit(event)
 
 
@@ -677,6 +756,8 @@ func add_match_score_multiplier(color_id: int, amount: float) -> void:
 	)
 
 	match_score_multipliers[color_id] += amount
+
+	match_score_multiplier_changed.emit(color_id,match_score_multipliers[color_id],amount)
 
 
 func remove_match_score_multiplier(color_id: int, amount: float) -> void:

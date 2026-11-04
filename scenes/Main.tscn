@@ -21,12 +21,17 @@ script = ExtResource("4_rarhs")
 [node name="ResultPanel" type="PanelContainer" parent="HUD" unique_id=755306227]
 unique_name_in_owner = true
 z_index = 10
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_top = -141.0
-offset_right = 76.0
-grow_vertical = 0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -38.0
+offset_top = -70.5
+offset_right = 38.0
+offset_bottom = 70.5
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HUD/ResultPanel" unique_id=2089810863]
 layout_mode = 2
@@ -34,6 +39,7 @@ layout_mode = 2
 [node name="ResultLabel" type="Label" parent="HUD/ResultPanel/VBoxContainer" unique_id=1609520367]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_alignment = 1
 
 [node name="PassButton" type="Button" parent="HUD/ResultPanel/VBoxContainer" unique_id=757995618]
 layout_mode = 2
@@ -92,6 +98,7 @@ mouse_filter = 2
 [node name="TopHUD" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer" unique_id=1230233435]
 layout_mode = 2
 mouse_filter = 2
+alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=1243226758]
 unique_name_in_owner = true
@@ -101,10 +108,20 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="MovesFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=682536129]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+
 [node name="CoinsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=701320719]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Monedas: 0"
+
+[node name="CoinsFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=1418965881]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
 
 [node name="MainRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer" unique_id=1118175527]
 layout_mode = 2
@@ -168,7 +185,7 @@ mouse_filter = 2
 [node name="RightColumn" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow" unique_id=1785756862]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.1
+size_flags_stretch_ratio = 1.4
 mouse_filter = 2
 
 [node name="EncounterPanel" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn" unique_id=585821456]
@@ -242,7 +259,7 @@ layout_mode = 2
 
 [node name="ColorStatsGrid" type="GridContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=2000212449]
 layout_mode = 2
-columns = 7
+columns = 9
 
 [node name="HeaderEmpty" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1266610640]
 unique_name_in_owner = true
@@ -272,6 +289,15 @@ layout_mode = 2
 text = "MULTI"
 
 [node name="HeaderEmpty4" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1386662058]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HeaderScore" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1369933938]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SCORE"
+
+[node name="HeaderEmpty5" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1644619164]
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -306,6 +332,16 @@ layout_mode = 2
 text = "0%"
 
 [node name="RedMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=791117182]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="RedScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=277322638]
+unique_name_in_owner = true
+layout_mode = 2
+text = "x1.00"
+
+[node name="RedScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1704030096]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
@@ -345,6 +381,16 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
 
+[node name="GreenScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=845080140]
+unique_name_in_owner = true
+layout_mode = 2
+text = "x1.00"
+
+[node name="GreenScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1783868184]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
 [node name="BlueLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2054316954]
 unique_name_in_owner = true
 layout_mode = 2
@@ -380,6 +426,16 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
 
+[node name="BlueScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2052147698]
+unique_name_in_owner = true
+layout_mode = 2
+text = "x1.00"
+
+[node name="BlueScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=742609991]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
 [node name="YellowLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1020977174]
 unique_name_in_owner = true
 layout_mode = 2
@@ -411,6 +467,16 @@ layout_mode = 2
 text = "0%"
 
 [node name="YellowMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=787237785]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+
+[node name="YellowScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1664457628]
+unique_name_in_owner = true
+layout_mode = 2
+text = "x1.00"
+
+[node name="YellowScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=482087541]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
@@ -460,6 +526,7 @@ layout_mode = 2
 [connection signal="cross_shape_score_grown" from="ScoreManager" to="." method="_on_score_manager_cross_shape_score_grown"]
 [connection signal="l_shape_score_grown" from="ScoreManager" to="." method="_on_score_manager_l_shape_score_grown"]
 [connection signal="match_4_multiplier_grown" from="ScoreManager" to="." method="_on_score_manager_match_4_multiplier_grown"]
+[connection signal="match_score_multiplier_changed" from="ScoreManager" to="." method="_on_score_manager_match_score_multiplier_changed"]
 [connection signal="score_changed" from="ScoreManager" to="." method="_on_score_manager_score_changed"]
 [connection signal="score_event_created" from="ScoreManager" to="." method="_on_score_manager_score_event_created"]
 [connection signal="scoring_level_changed" from="ScoreManager" to="." method="_on_score_manager_scoring_level_changed"]

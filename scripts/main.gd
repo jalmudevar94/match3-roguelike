@@ -63,6 +63,8 @@ enum EncounterEnd {
 func _ready() -> void:
 	base_starting_moves = starting_moves
 	
+	run_state.coins_changed.connect(_on_run_state_coins_changed)
+	
 	_load_reward_resources("res://rewards")
 	_validate_reward_pool()
 	
@@ -206,6 +208,7 @@ func _start_encounter() -> void:
 	hud.set_bonus_gem_chances(board.get_bonus_gem_chances())
 	hud.set_multi_gem_chances(board.get_multi_gem_chances())
 	hud.set_scoring_levels(score_manager.get_scoring_levels())
+	hud.set_match_score_multipliers(score_manager.get_match_score_multipliers())
 	_update_reward_slots_ui()
 	hud.set_encounter(current_encounter, current_encounter_type == EncounterType.SPECIAL)
 	if block_boss != null:
@@ -831,7 +834,7 @@ func _apply_reward_effect(effect: RewardEffectDefinition) -> void:
 			)
 		
 		RewardEffectType.Type.ADD_STARTING_MOVES:
-			starting_moves += int(effect.amount)
+			_add_starting_moves(int(effect.amount))
 	
 		_:
 		
@@ -1012,6 +1015,11 @@ func _remove_modifier(slot_index: int) -> void:
 			_remove_reward(reward)
 
 
+func _add_starting_moves(amount: int) -> void:
+	starting_moves += amount
+	hud.show_starting_moves_feedback(amount)
+
+
 func _get_reward_definition(reward_id: String) -> RewardDefinition:
 	for reward in reward_pool + milestone_reward_pool + upgrade_reward_pool:
 		if reward.id == reward_id:
@@ -1085,7 +1093,16 @@ func _update_reward_slots_ui() -> void:
 		if modifier.state.has("charges"):
 			state_text = "Cargas: %d" % int(modifier.state["charges"])
 		elif modifier.state.has("accumulated_growth"):
-			state_text = "+%d acumulado" % int(modifier.state["accumulated_growth"])
+			var accumulated_growth: float = float(
+				modifier.state["accumulated_growth"]
+			)
+
+			if modifier.modifier_id.begins_with("match4_engine_"):
+				state_text = "+%.0f%% acumulado" % (
+					accumulated_growth * 100.0
+				)
+			else:
+				state_text = "+%.0f acumulado" % accumulated_growth
 
 		hud.set_reward_slot(
 			slot_index,
@@ -1223,6 +1240,14 @@ func _on_score_manager_l_shape_score_grown(amount: int) -> void:
 	)
 	
 	_update_reward_slots_ui()
+	
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				"+%.0f" % amount
+			)
+			break
 
 
 func _on_score_manager_t_shape_score_grown(amount: int) -> void:
@@ -1242,6 +1267,14 @@ func _on_score_manager_t_shape_score_grown(amount: int) -> void:
 	)
 	
 	_update_reward_slots_ui()
+	
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				"+%.0f" % amount
+			)
+			break
 
 
 func _on_score_manager_cross_shape_score_grown(amount: int) -> void:
@@ -1261,6 +1294,14 @@ func _on_score_manager_cross_shape_score_grown(amount: int) -> void:
 	)
 	
 	_update_reward_slots_ui()
+	
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				"+%.0f" % amount
+			)
+			break
 
 
 func _on_score_manager_bonus_gems_scored(count: int) -> void:
@@ -1289,6 +1330,21 @@ func _on_score_manager_bonus_gems_scored(count: int) -> void:
 		#" | BONUS extra: ",
 		#score_manager.bonus_gem_points_bonus
 	#)
+
+	var feedback_text: String
+
+	if gained_charges == 1:
+		feedback_text = "+1 carga"
+	else:
+		feedback_text = "+%d cargas" % gained_charges
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				feedback_text
+			)
+			break
 
 
 func _on_score_manager_scoring_level_changed(source: int, _new_level: int, amount: int) -> void:
@@ -1363,3 +1419,17 @@ func _on_board_color_stat_changed(stat: Board.ColorStat, color_id: int, _amount:
 			)
 
 	hud.show_color_stat_feedback(stat, color_id)
+
+
+func _on_run_state_coins_changed(
+	new_amount: int,
+	gained_amount: int
+) -> void:
+	hud.set_coins(new_amount)
+	hud.show_coins_feedback(gained_amount)
+
+
+func _on_score_manager_match_score_multiplier_changed(color_id: int, _new_multiplier: float, _amount: float) -> void:
+	hud.set_match_score_multipliers(score_manager.get_match_score_multipliers())
+
+	hud.show_match_score_multiplier_feedback(color_id)

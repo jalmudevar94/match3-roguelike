@@ -2,6 +2,7 @@ extends CanvasLayer
 
 @onready var score_label: Label = %ScoreLabel
 @onready var moves_label: Label = %MovesLabel
+@onready var starting_moves_feedback_label: Label = %MovesFeedbackLabel
 @onready var result_panel: PanelContainer = %ResultPanel
 @onready var result_label: Label = %ResultLabel
 
@@ -50,6 +51,20 @@ extends CanvasLayer
 	%YellowMultiFeedback
 ]
 
+@onready var score_multiplier_labels: Array[Label] = [
+	%RedScoreMultiplier,
+	%GreenScoreMultiplier,
+	%BlueScoreMultiplier,
+	%YellowScoreMultiplier
+]
+
+@onready var score_multiplier_feedback_labels: Array[Label] = [
+	%RedScoreMultiplierFeedback,
+	%GreenScoreMultiplierFeedback,
+	%BlueScoreMultiplierFeedback,
+	%YellowScoreMultiplierFeedback
+]
+
 @onready var scoring_levels_label: Label = %ScoringLevelsLabel
 @onready var scoring_level_feedback_label: Label = %ScoringLevelFeedbackLabel
 
@@ -67,6 +82,7 @@ extends CanvasLayer
 @onready var restart_button: Button = %RestartButton
 
 @onready var coins_label: Label = %CoinsLabel
+@onready var coins_feedback_label: Label = %CoinsFeedbackLabel
 @onready var roll_button: Button = %RollButton
 @onready var upgrade_buttons: Array[Button] = [
 	%UpgradeButton0,
@@ -198,6 +214,19 @@ func show_color_stat_feedback(
 	target_label.text = ""
 
 
+func show_match_score_multiplier_feedback(color_id: int) -> void:
+	if color_id < 0 or color_id >= score_multiplier_feedback_labels.size():
+		return
+
+	var target_label: Label = score_multiplier_feedback_labels[color_id]
+
+	target_label.text = "+"
+
+	await get_tree().create_timer(0.8).timeout
+
+	target_label.text = ""
+
+
 func set_scoring_levels(levels: Dictionary) -> void:
 	var text: String = ""
 
@@ -231,6 +260,11 @@ func show_scoring_level_feedback(source: int, amount: int) -> void:
 	await get_tree().create_timer(0.8).timeout
 
 	scoring_level_feedback_label.visible = false
+
+
+func set_match_score_multipliers(multipliers: Array[float]) -> void:
+	for color_id in range(multipliers.size()):
+		score_multiplier_labels[color_id].text = "x%.2f" % multipliers[color_id]
 
 
 func set_encounter(current_encounter: int, is_special: bool) -> void:
@@ -408,6 +442,22 @@ func clear_upgrade_options() -> void:
 	for button in upgrade_buttons:
 		button.text = ""
 		button.hide()
+
+
+func show_coins_feedback(amount: int) -> void:
+	coins_feedback_label.text = "+%d" % amount
+
+	await get_tree().create_timer(0.8).timeout
+
+	coins_feedback_label.text = ""
+
+
+func show_starting_moves_feedback(amount: int) -> void:
+	starting_moves_feedback_label.text = "+%d" % amount
+
+	await get_tree().create_timer(0.8).timeout
+
+	starting_moves_feedback_label.text = ""
 
 
 func _on_roll_button_pressed() -> void:
