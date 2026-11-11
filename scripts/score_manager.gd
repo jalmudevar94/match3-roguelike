@@ -76,8 +76,9 @@ var scoring_level_growth: Dictionary = {
 	ScoringSource.CROSS_SHAPE: 0,
 	ScoringSource.BOMB: 0
 }
-
 var encounter_cascade_score_multiplier: float = 1.0
+
+var scoring_resolution_id: int = 0
 
 enum ScoreEventType {
 	MATCH_3,
@@ -165,6 +166,9 @@ func _on_board_resolution_completed(
 		is_cascade: bool
 	) -> void:
 #	MATCHES POINTS
+	scoring_resolution_id += 1
+	var current_resolution_id: int = scoring_resolution_id
+
 	var match_score: int = 0
 	var normal_match_scores: Dictionary = {
 		ScoreEventType.MATCH_3: 0,
@@ -287,11 +291,113 @@ func _on_board_resolution_completed(
 			MatchDetector.MatchShape.CROSS:
 				event_type = ScoreEventType.CROSS_SHAPE
 
+		
+		var shape_label: String = ""
+
+		match event_type:
+			ScoreEventType.L_SHAPE:
+				shape_label = "FORMA L"
+			ScoreEventType.T_SHAPE:
+				shape_label = "FORMA T"
+			ScoreEventType.CROSS_SHAPE:
+				shape_label = "CROSS"
+
+		# Posición central de las gemas de la forma.
+		var shape_position: Vector2 = Vector2.ZERO
+
+		for gem in shape_gems:
+			shape_position += gem.global_position
+
+		shape_position /= shape_gems.size()
+
+		# Construir la secuencia visual sin modificar el scoring.
+		var shape_scoring_steps: Array[Dictionary] = []
+		var raw_shape_base_score: int = shape_base_score - shape_score_bonus
+
+		shape_scoring_steps.append({
+			"source": &"base",
+			"value": raw_shape_base_score,
+			"label": shape_label
+		})
+
+		var running_shape_score: float = float(raw_shape_base_score)
+		var shape_active_modifiers: Array[StringName] = []
+
+		if shape_score_bonus != 0:
+			running_shape_score += shape_score_bonus
+			shape_active_modifiers.append(&"shape_bonus")
+
+			shape_scoring_steps.append({
+				"source": &"shape_bonus",
+				"bonus": shape_score_bonus,
+				"value": roundi(running_shape_score)
+			})
+
+		var color_multiplier: float = match_score_multipliers[color_id]
+
+		if not is_equal_approx(color_multiplier, 1.0):
+			running_shape_score *= color_multiplier
+			shape_active_modifiers.append(&"color")
+
+			shape_scoring_steps.append({
+				"source": &"color",
+				"multiplier": color_multiplier,
+				"value": roundi(running_shape_score)
+			})
+
+		if not is_equal_approx(multi_multiplier, 1.0):
+			running_shape_score *= multi_multiplier
+			shape_active_modifiers.append(&"multi")
+
+			shape_scoring_steps.append({
+				"source": &"multi",
+				"multiplier": multi_multiplier,
+				"value": roundi(running_shape_score)
+			})
+
+		if not is_equal_approx(current_cascade_multiplier, 1.0):
+			running_shape_score *= current_cascade_multiplier
+			shape_active_modifiers.append(&"cascade")
+
+			shape_scoring_steps.append({
+				"source": &"cascade",
+				"multiplier": current_cascade_multiplier,
+				"value": roundi(running_shape_score)
+			})
+
+		if current_cascade_bonus != 0:
+			shape_active_modifiers.append(&"cascade_bonus")
+
+			shape_scoring_steps.append({
+				"source": &"cascade_bonus",
+				"bonus": current_cascade_bonus,
+				"value": shape_score
+			})
+
+		var individual_shape_event: Dictionary = {
+			"type": event_type,
+			"count": 1,
+			"score": shape_score,
+			"position": shape_position,
+			"active_modifiers": shape_active_modifiers,
+			"steps": shape_scoring_steps,
+			"details": {
+				"base_score": raw_shape_base_score,
+				"shape_bonus": shape_score_bonus,
+				"color_multiplier": color_multiplier,
+				"multi_multiplier": multi_multiplier,
+				"cascade_multiplier": current_cascade_multiplier,
+				"cascade_bonus": current_cascade_bonus
+			}
+		}
+
 		shape_events.append({
 			"type": event_type,
 			"count": 1,
-			"score": shape_score
+			"score": shape_score,
+			"matches": [individual_shape_event]
 		})
+
 	
 	var l_growth: int = l_count * l_shape_score_growth
 	var t_growth: int = t_count * t_shape_score_growth
@@ -356,6 +462,50 @@ func _on_board_resolution_completed(
 
 		current_match_score += current_cascade_bonus
 
+		var scoring_steps: Array[Dictionary] = []
+
+		scoring_steps.append({
+			"source": &"base",
+			"value": base_score,
+			"label": "BASE"
+		})
+
+		var running_score: float = float(base_score)
+
+		if not is_equal_approx(color_multiplier, 1.0):
+			running_score *= color_multiplier
+
+			scoring_steps.append({
+				"source": &"color",
+				"multiplier": color_multiplier,
+				"value": roundi(running_score)
+			})
+
+		if not is_equal_approx(multi_multiplier, 1.0):
+			running_score *= multi_multiplier
+
+			scoring_steps.append({
+				"source": &"multi",
+				"multiplier": multi_multiplier,
+				"value": roundi(running_score)
+			})
+
+		if not is_equal_approx(current_cascade_multiplier, 1.0):
+			running_score *= current_cascade_multiplier
+
+			scoring_steps.append({
+				"source": &"cascade",
+				"multiplier": current_cascade_multiplier,
+				"value": roundi(running_score)
+			})
+
+		if current_cascade_bonus != 0:
+			scoring_steps.append({
+				"source": &"cascade_bonus",
+				"bonus": current_cascade_bonus,
+				"value": current_match_score
+			})
+			
 		match_score += current_match_score
 
 		#var scoring_source: ScoringSource = (
@@ -386,11 +536,20 @@ func _on_board_resolution_completed(
 		if current_cascade_bonus != 0:
 			active_modifiers.append(&"cascade_bonus")
 		
+		var match_position: Vector2 = Vector2.ZERO
+
+		for gem in match_result.gems:
+			match_position += gem.global_position
+
+		match_position /= match_result.gems.size()
+		
 		normal_match_events.append({
 			"type": event_type,
 			"count": 1,
 			"score": current_match_score,
+			"position": match_position,
 			"active_modifiers": active_modifiers,
+			"steps": scoring_steps,
 			"details": {
 				"base_score": base_score,
 				"color_multiplier": color_multiplier,
@@ -545,7 +704,7 @@ func _on_board_resolution_completed(
 		score_events.append(cascade_special_type_event)
 	
 	for event in score_events:
-		print("FINAL SCORE EVENT: ", event)
+		event["resolution_id"] = current_resolution_id
 		score_event_created.emit(event)
 
 

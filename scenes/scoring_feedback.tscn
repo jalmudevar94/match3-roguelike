@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bmrtiutu4xlgy"]
+
+[ext_resource type="Script" uid="uid://cif5i26vrllon" path="res://scripts/scoring_feedback.gd" id="1_mibg2"]
+
+[node name="ScoringFeedback" type="Node2D" unique_id=2085186508]
+script = ExtResource("1_mibg2")

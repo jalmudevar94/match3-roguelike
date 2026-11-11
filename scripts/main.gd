@@ -18,6 +18,7 @@ const COLOR_NAMES: Array[String] = [
 @onready var hud = $HUD
 @onready var score_manager = $ScoreManager
 @onready var center_column: Control = $HUD/GameUI/MarginContainer/VBoxContainer/MainRow/CenterColumn
+@onready var scoring_feedback: ScoringFeedback = $ScoringFeedback
 
 var run_state: RunState = RunState.new()
 var reward_selector: RewardSelector = RewardSelector.new()
@@ -61,6 +62,10 @@ enum EncounterEnd {
 
 
 func _ready() -> void:
+	board.scoring_feedback_wait_callback = (
+		Callable(scoring_feedback, "wait_for_explanations")
+	)
+	
 	base_starting_moves = starting_moves
 	
 	run_state.coins_changed.connect(_on_run_state_coins_changed)
@@ -362,18 +367,41 @@ func _on_score_manager_score_changed(new_score: int) -> void:
 
 
 func _on_score_manager_score_event_created(event: Dictionary) -> void:
-	var event_type: int = event["type"]
-	var event_score: int = event["score"]
+	var event_type: int = int(event["type"])
+	var event_score: int = int(event["score"])
+	var resolution_id: int = int(event["resolution_id"])
 
+	# Mantener el desglose del encuentro.
 	encounter_score_breakdown[event_type] = (
 		int(encounter_score_breakdown.get(event_type, 0))
 		+ event_score
 	)
-	
+
 	print(
-		[event["type"]],
+		[event_type],
 		" x", event["count"],
-		" → +", event["score"]
+		" → +", event_score
+	)
+
+	# BONUS se muestra junto al contador.
+	if event_type == score_manager.ScoreEventType.BONUS:
+		scoring_feedback.queue_bonus(
+			resolution_id,
+			event_score,
+			hud.score_label
+		)
+		return
+
+	# El resto de eventos conservan el feedback
+	# localizado en el tablero, cuando está disponible.
+	var hud_target: Vector2 = (
+		hud.score_label.global_position
+		+ hud.score_label.size / 2.0
+	)
+
+	scoring_feedback.show_score_event(
+		event,
+		hud_target
 	)
 
 

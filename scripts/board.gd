@@ -41,6 +41,8 @@ var bomb_on_match_L: bool = false
 var bomb_on_match_T: bool = false
 var bomb_on_match_CROSS: bool = false
 
+var scoring_feedback_wait_callback: Callable
+
 @export var bonus_gem_chances: Array[float] = [
 	0.0, # Rojo
 	0.0, # Verde
@@ -54,6 +56,7 @@ var bomb_on_match_CROSS: bool = false
 	0.0, # Azul
 	0.0  # Amarillo
 ]
+@export var wait_for_scoring_feedback: bool = true
 
 
 signal turn_completed
@@ -367,7 +370,18 @@ func _resolve_matches(matched_gems: Array, is_cascade: bool = false) -> void:
 	var chained_bomb_count: int = max(0,detonated_bombs.size() - triggered_bombs.size())
 	
 	print("BOMB detonadas: ", detonated_bombs.size())
-	resolution_completed.emit(match_results, consumed_special_type_gems, explosion_affected_gems, detected_shapes, detonated_bombs, chained_bomb_count, is_cascade)
+	resolution_completed.emit(match_results,
+		consumed_special_type_gems,
+		explosion_affected_gems,
+		detected_shapes,
+		detonated_bombs,
+		chained_bomb_count,
+		is_cascade
+	)
+
+	if wait_for_scoring_feedback:
+		if scoring_feedback_wait_callback.is_valid():
+			await scoring_feedback_wait_callback.call()
 	
 	#print("Resolviendo ", matched_gems.size(), " gemas")
 	await _animate_and_remove_matches(matched_gems)
@@ -423,7 +437,18 @@ func _resolve_matches(matched_gems: Array, is_cascade: bool = false) -> void:
 		chained_bomb_count = max(0,pending_detonated_bombs.size() - pending_bombs.size())
 		
 		print("BOMB detonadas: ", pending_detonated_bombs.size())
-		resolution_completed.emit(no_match_results, consumed_special_type_gems, explosion_affected_gems, no_detected_shapes, pending_detonated_bombs, chained_bomb_count, is_cascade)
+		resolution_completed.emit(no_match_results,
+			consumed_special_type_gems,
+			explosion_affected_gems,
+			no_detected_shapes,
+			pending_detonated_bombs,
+			chained_bomb_count,
+			is_cascade
+		)
+
+		if wait_for_scoring_feedback:
+			if scoring_feedback_wait_callback.is_valid():
+				await scoring_feedback_wait_callback.call()
 		
 		#print("Detonando ", pending_bombs.size(), " bombas pendientes")
 		#print("La detonación afecta a ", gems_to_remove.size(), " gemas")
