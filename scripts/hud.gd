@@ -400,6 +400,20 @@ func show_reward_slot_feedback(slot_index: int, text: String) -> void:
 	reward_slots[slot_index].show_feedback(text)
 
 
+func react_reward_slot(slot_index: int) -> void:
+	if slot_index < 0 or slot_index >= reward_slots.size():
+		return
+
+	reward_slots[slot_index].react_to_activation()
+
+
+func get_reward_slot_control(slot_index: int) -> Control:
+	if slot_index < 0 or slot_index >= reward_slots.size():
+		return null
+
+	return reward_slots[slot_index] as Control
+
+
 func show_modifier_replacement_options(
 	modifier_slots: Array[ModifierInstance]
 ) -> void:

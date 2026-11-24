@@ -60,6 +60,7 @@ var scoring_feedback_wait_callback: Callable
 
 
 signal turn_completed
+signal bomb_generated
 signal resolution_completed(
 	match_results: Array[MatchResult],
 	consumed_special_type_gems: Array[Gem],
@@ -387,7 +388,15 @@ func _resolve_matches(matched_gems: Array, is_cascade: bool = false) -> void:
 	await _animate_and_remove_matches(matched_gems)
 	
 	for candidate in bomb_candidates:
+		var was_bomb: bool = (
+			candidate.special_type == Gem.SpecialType.BOMB
+		)
+
 		candidate.set_special_type(Gem.SpecialType.BOMB)
+
+		# Sólo avisar cuando realmente se crea una BOMB.
+		if not was_bomb:
+			bomb_generated.emit()
 		
 	var collapse_movements = _collapse_columns()
 	await _animate_falling_gems(collapse_movements)

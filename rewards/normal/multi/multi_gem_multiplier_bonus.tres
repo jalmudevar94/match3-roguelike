@@ -16,7 +16,6 @@ title = "MULTI +0.1 multiplicador"
 description = "El multiplicador de MULTI aumenta +0.1"
 effects = Array[ExtResource("1_cmp5g")]([SubResource("Resource_vcsgt")])
 family = "multi_gem_multiplier_bonus"
-rarity = 1
 family_weight = 50
 occupies_slot = true
 modifier_id = "multi_gem_multiplier_bonus"

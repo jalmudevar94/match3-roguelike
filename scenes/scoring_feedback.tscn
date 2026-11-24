@@ -4,3 +4,6 @@
 
 [node name="ScoringFeedback" type="Node2D" unique_id=2085186508]
 script = ExtResource("1_mibg2")
+step_duration = 0.16
+result_duration = 0.1
+travel_duration = 0.3

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RewardDefinition" format=3 uid="uid://bsoqntmy6puc3"]
+
+[ext_resource type="Script" uid="uid://c5v4554ow2iqk" path="res://scripts/reward_effect_definition.gd" id="1_s7ruw"]
+[ext_resource type="Script" uid="uid://cvwcwdn62o0e7" path="res://scripts/reward_definition.gd" id="2_ph3ru"]
+
+[sub_resource type="Resource" id="Resource_pmh5d"]
+script = ExtResource("1_s7ruw")
+type = 3
+amount = 0.05
+color_id = 3
+metadata/_custom_type_script = "uid://c5v4554ow2iqk"
+
+[resource]
+script = ExtResource("2_ph3ru")
+id = "upgrade_yellow_score_5"
+title = "+5% a matches amarillos"
+description = "Se incrementa en 5% el multiplicador del valor base de los matches amarillos"
+effects = Array[ExtResource("1_s7ruw")]([SubResource("Resource_pmh5d")])
+source = 2
+metadata/_custom_type_script = "uid://cvwcwdn62o0e7"

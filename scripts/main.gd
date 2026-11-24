@@ -27,7 +27,9 @@ var base_starting_moves: int
 var moves_remaining: int
 var is_finished: bool = false
 var is_restarting: bool = false
+
 var current_score: int = 0
+var visible_score: int = 0
 var current_encounter: int = 1
 var current_target_score: int
 var current_reward_options: Array[RewardDefinition] = []
@@ -49,6 +51,27 @@ var encounter_score_breakdown: Dictionary = {}
 var current_run_log_path: String = ""
 var encounter_log_lines: Array[String] = []
 
+var last_cascade_reaction_resolution_id: int = -1
+var last_bomb_chain_reaction_resolution_id: int = -1
+
+var last_direct_score_reaction_resolution_id: int = -1
+var direct_score_reacted_slots: Dictionary = {}
+
+var pending_visual_upgrades: Dictionary = {}
+
+var last_shape_reaction_resolution_id: int = -1
+var shape_reacted_slots: Dictionary = {}
+
+var match4_growth_snapshot_resolution_id: int = -1
+var match4_growth_before_by_slot: Dictionary = {}
+
+var last_color_trigger_resolution_id: int = -1
+var color_triggered_slots: Dictionary = {}
+
+var last_multi_reaction_resolution_id: int = -1
+
+var last_bomb_generator_reaction_resolution_id: int = -1
+
 enum EncounterType {
 	NORMAL,
 	SPECIAL
@@ -63,7 +86,7 @@ enum EncounterEnd {
 
 func _ready() -> void:
 	board.scoring_feedback_wait_callback = (
-		Callable(scoring_feedback, "wait_for_explanations")
+		Callable(self, "_wait_for_scoring_explanations_and_upgrades")
 	)
 	
 	base_starting_moves = starting_moves
@@ -101,38 +124,6 @@ func _ready() -> void:
 	_start_encounter()
 	
 	call_deferred("_center_board_in_ui")
-
-
-#func _load_reward_resources(path: String) -> void:
-	#var dir := DirAccess.open(path)
-#
-	#if dir == null:
-		#push_error("No se pudo abrir la carpeta de rewards: " + path)
-		#return
-#
-	#dir.list_dir_begin()
-#
-	#var file_name := dir.get_next()
-#
-	#while file_name != "":
-		#if dir.current_is_dir():
-			#if not file_name.begins_with("."):
-				#_load_reward_resources(path.path_join(file_name))
-#
-		#elif file_name.get_extension() == "tres":
-			#var reward := load(path.path_join(file_name)) as RewardDefinition
-#
-			#if reward == null:
-				#push_error(
-					#"El resource no es RewardDefinition: "
-					#+ path.path_join(file_name)
-				#)
-			#else:
-				#_add_reward_to_pool(reward)
-#
-		#file_name = dir.get_next()
-#
-	#dir.list_dir_end()
 
 
 func _load_reward_resources(path: String) -> void:
@@ -192,6 +183,7 @@ func _validate_reward_pool() -> void:
 
 
 func _start_encounter() -> void:
+	pending_visual_upgrades.clear()
 	_reset_encounter_modifiers()
 	
 	encounter_score_breakdown.clear()
@@ -203,12 +195,13 @@ func _start_encounter() -> void:
 			_apply_boss(block_boss)
 	
 	current_score = 0
+	visible_score = 0
 	current_target_score = _calculate_target_score()
 	moves_remaining = starting_moves
 	is_finished = false
 	
 	hud.set_moves_remaining(moves_remaining)
-	hud.set_score(current_score, current_target_score)
+	hud.set_score(visible_score, current_target_score)
 	hud.set_color_probabilities(board.get_effective_color_probabilities())
 	hud.set_bonus_gem_chances(board.get_bonus_gem_chances())
 	hud.set_multi_gem_chances(board.get_multi_gem_chances())
@@ -361,9 +354,8 @@ func _apply_boss_effect(effect: Dictionary) -> void:
 
 func _on_score_manager_score_changed(new_score: int) -> void:
 	
+	# Actualizar sólo la puntuación real.
 	current_score = new_score
-	#print("Puntuación: ", current_score, " / ", current_target_score)
-	hud.set_score(current_score, current_target_score)
 
 
 func _on_score_manager_score_event_created(event: Dictionary) -> void:
@@ -382,6 +374,12 @@ func _on_score_manager_score_event_created(event: Dictionary) -> void:
 		" x", event["count"],
 		" → +", event_score
 	)
+
+	# Todas las rewards de puntuación directa
+	# comparten el mismo sistema de feedback.
+	if event_type == score_manager.ScoreEventType.REWARD_DIRECT_SCORE:
+		_show_direct_score_feedback(event)
+		return
 
 	# BONUS se muestra junto al contador.
 	if event_type == score_manager.ScoreEventType.BONUS:
@@ -403,6 +401,70 @@ func _on_score_manager_score_event_created(event: Dictionary) -> void:
 		event,
 		hud_target
 	)
+	
+	# Pólvora reacciona sólo cuando sus cargas
+	# han contribuido a los puntos de BOMB.
+	if event_type == score_manager.ScoreEventType.BOMB:
+		var bomb_items: Array = event.get("matches", [])
+
+		if not bomb_items.is_empty():
+			var details: Dictionary = (
+				bomb_items[0].get("details", {})
+			)
+
+			if int(details.get("bomb_points_bonus_used", 0)) > 0:
+				_react_to_modifier_id("bomb_points_stacker")
+
+
+func _show_direct_score_feedback(
+	event: Dictionary
+) -> void:
+	var resolution_id: int = int(event["resolution_id"])
+	var contributions: Array = event.get(
+		"contributions", []
+	)
+
+	# Reiniciar el control al comenzar otra resolución.
+	if resolution_id != last_direct_score_reaction_resolution_id:
+		last_direct_score_reaction_resolution_id = resolution_id
+		direct_score_reacted_slots.clear()
+
+	for contribution in contributions:
+		var slot_index: int = int(
+			contribution["slot_index"]
+		)
+
+		var slot_score: int = int(
+			contribution["score"]
+		)
+
+		if slot_score <= 0:
+			continue
+
+		var slot: Control = (
+			hud.get_reward_slot_control(slot_index)
+		)
+
+		if slot == null:
+			push_warning(
+				"Direct Score: slot no encontrado: "
+				+ str(slot_index)
+			)
+			continue
+
+		# Trigger Feedback: una reacción por slot
+		# y resolución, aunque haya varios eventos.
+		if not direct_score_reacted_slots.has(slot_index):
+			direct_score_reacted_slots[slot_index] = true
+			hud.react_reward_slot(slot_index)
+
+		# Feedback de la aportación concreta.
+		scoring_feedback.show_slot_score(
+			slot,
+			slot_score,
+			hud.score_label,
+			resolution_id
+		)
 
 
 func _print_encounter_score_summary(victory: bool) -> void:
@@ -1079,7 +1141,291 @@ func _finish_reward_selection() -> void:
 	await _continue_after_encounter()
 
 
+func _sync_direct_score_sources() -> void:
+	var sources: Array[Dictionary] = []
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
+		if modifier == null:
+			continue
+
+		for reward_id in modifier.reward_counts:
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
+			)
+
+			if reward == null:
+				push_warning(
+					"Reward no encontrada: " + str(reward_id)
+				)
+				continue
+
+			var copies: int = int(
+				modifier.reward_counts[reward_id]
+			)
+
+			for effect in reward.effects:
+				var trigger: StringName
+
+				match effect.type:
+					RewardEffectType.Type.ADD_CASCADE_MATCH_SCORE_BONUS:
+						trigger = &"cascade_match"
+
+					RewardEffectType.Type.ADD_CASCADE_SPECIAL_TYPE_SCORE_BONUS:
+						trigger = &"cascade_special_type"
+
+					_:
+						continue
+
+				var points_per_trigger: int = (
+					int(effect.amount) * copies
+				)
+
+				if points_per_trigger <= 0:
+					continue
+
+				sources.append({
+					"slot_index": slot_index,
+					"reward_id": reward.id,
+					"trigger": trigger,
+					"points_per_trigger": points_per_trigger
+				})
+
+	score_manager.set_direct_score_sources(sources)
+
+
+func _queue_visual_upgrade(
+	category: StringName,
+	target_id: int,
+	previous_value: float,
+	amount: float,
+	state_key: StringName = &"",
+	phase: StringName = &"resolution",
+	trigger_on_release: bool = false
+) -> void:
+	if amount <= 0.0:
+		return
+
+	var resolution_id: int = score_manager.scoring_resolution_id
+
+	if not pending_visual_upgrades.has(resolution_id):
+		pending_visual_upgrades[resolution_id] = []
+
+	var entries: Array = pending_visual_upgrades[resolution_id]
+
+	# Agrupar mejoras del mismo indicador y resolución.
+	for item in entries:
+		var entry: Dictionary = item
+
+		if (
+			entry["category"] == category
+			and int(entry["target_id"]) == target_id
+			and entry["state_key"] == state_key
+			and entry["phase"] == phase
+		):
+			entry["amount"] = float(entry["amount"]) + amount
+			entry["trigger"] = (
+				bool(entry["trigger"]) or trigger_on_release
+			)
+			return
+
+	entries.append({
+		"category": category,
+		"target_id": target_id,
+		"state_key": state_key,
+		"before": previous_value,
+		"amount": amount,
+		"phase": phase,
+		"trigger": trigger_on_release
+	})
+
+
+func _queue_modifier_visual_upgrade(
+	modifier: ModifierInstance,
+	state_key: StringName,
+	previous_value: float,
+	amount: float,
+	phase: StringName = &"resolution",
+	trigger_on_release: bool = false
+) -> void:
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			_queue_visual_upgrade(
+				&"slot",
+				slot_index,
+				previous_value,
+				amount,
+				state_key,
+				phase,
+				trigger_on_release
+			)
+			return
+
+
+func _visible_upgrade_value(
+	category: StringName,
+	target_id: int,
+	state_key: StringName,
+	actual_value: float
+) -> float:
+	var visible_value: float = actual_value
+
+	for group in pending_visual_upgrades.values():
+		var entries: Array = group
+
+		for item in entries:
+			var entry: Dictionary = item
+
+			if (
+				entry["category"] == category
+				and int(entry["target_id"]) == target_id
+				and entry["state_key"] == state_key
+			):
+				visible_value = minf(
+					visible_value,
+					float(entry["before"])
+				)
+
+	return visible_value
+
+
+func _refresh_pending_upgrade_ui() -> void:
+	_update_reward_slots_ui()
+
+	# Niveles visibles.
+	var visible_levels: Dictionary = (
+		score_manager.get_scoring_levels()
+	)
+
+	for source in visible_levels:
+		visible_levels[source] = roundi(
+			_visible_upgrade_value(
+				&"level",
+				int(source),
+				&"level",
+				float(visible_levels[source])
+			)
+		)
+
+	hud.set_scoring_levels(visible_levels)
+
+	# Multiplicadores de color visibles.
+	var visible_multipliers: Array[float] = (
+		score_manager.get_match_score_multipliers()
+	)
+
+	for color_id in range(visible_multipliers.size()):
+		visible_multipliers[color_id] = (
+			_visible_upgrade_value(
+				&"color",
+				color_id,
+				&"multiplier",
+				visible_multipliers[color_id]
+			)
+		)
+
+	hud.set_match_score_multipliers(visible_multipliers)
+
+
+func _flush_visual_upgrades(
+	resolution_id: int,
+	phase: StringName
+) -> void:
+	if not pending_visual_upgrades.has(resolution_id):
+		return
+
+	var released: Array = []
+	var retained: Array = []
+
+	for item in pending_visual_upgrades[resolution_id]:
+		var entry: Dictionary = item
+
+		if entry["phase"] == phase:
+			released.append(entry)
+		else:
+			retained.append(entry)
+
+	if released.is_empty():
+		return
+
+	if retained.is_empty():
+		pending_visual_upgrades.erase(resolution_id)
+	else:
+		pending_visual_upgrades[resolution_id] = retained
+
+	# Mostrar los nuevos valores persistentes.
+	_refresh_pending_upgrade_ui()
+
+	# Mostrar sus feedbacks temporales.
+	for entry in released:
+		var target_id: int = int(entry["target_id"])
+		var amount: float = float(entry["amount"])
+
+		match entry["category"]:
+			&"slot":
+				var feedback_text: String = ""
+
+				match entry["state_key"]:
+					&"charges":
+						var gained: int = roundi(amount)
+
+						if gained == 1:
+							feedback_text = "+1 carga"
+						else:
+							feedback_text = "+%d cargas" % gained
+
+					&"accumulated_growth":
+						var modifier: ModifierInstance = (
+							run_state.modifier_slots[target_id]
+						)
+
+						if (
+							modifier != null
+							and modifier.modifier_id.begins_with(
+								"match4_engine_"
+							)
+						):
+							feedback_text = "+%.0f%%" % (
+								amount * 100.0
+							)
+						else:
+							feedback_text = "+%.0f" % amount
+
+				# BONUS puede necesitar también Trigger.
+				if bool(entry["trigger"]):
+					hud.react_reward_slot(target_id)
+
+				if not feedback_text.is_empty():
+					hud.show_reward_slot_feedback(
+						target_id,
+						feedback_text
+					)
+
+			&"level":
+				hud.show_scoring_level_feedback(
+					target_id,
+					roundi(amount)
+				)
+				_react_to_scoring_level_engine(target_id)
+
+			&"color":
+				hud.show_match_score_multiplier_feedback(
+					target_id
+				)
+
+func _wait_for_scoring_explanations_and_upgrades() -> void:
+	await scoring_feedback.wait_for_explanations()
+
+	_flush_visual_upgrades(
+		score_manager.scoring_resolution_id,
+		&"resolution"
+	)
+
 func _update_reward_slots_ui() -> void:
+	_sync_direct_score_sources()
 	hud.clear_reward_slots()
 
 	for slot_index in range(run_state.modifier_slots.size()):
@@ -1119,10 +1465,25 @@ func _update_reward_slots_ui() -> void:
 			)
 		
 		if modifier.state.has("charges"):
-			state_text = "Cargas: %d" % int(modifier.state["charges"])
+			var visible_charges: int = roundi(
+				_visible_upgrade_value(
+					&"slot",
+					slot_index,
+					&"charges",
+					float(modifier.state["charges"])
+				)
+			)
+
+			state_text = "Cargas: %d" % visible_charges
+
 		elif modifier.state.has("accumulated_growth"):
-			var accumulated_growth: float = float(
-				modifier.state["accumulated_growth"]
+			var accumulated_growth: float = (
+				_visible_upgrade_value(
+					&"slot",
+					slot_index,
+					&"accumulated_growth",
+					float(modifier.state["accumulated_growth"])
+				)
 			)
 
 			if modifier.modifier_id.begins_with("match4_engine_"):
@@ -1169,41 +1530,85 @@ func _on_board_resolution_for_discovery(
 				run_state.discover_match_type(MatchType.Type.CROSS)
 
 
-func _on_score_manager_match_4_multiplier_grown(color_id: int, amount: float) -> void:
-	for modifier in run_state.modifier_slots:
+func _on_score_manager_match_4_multiplier_grown(
+	color_id: int,
+	amount: float
+) -> void:
+	var resolution_id: int = score_manager.scoring_resolution_id
+
+	if resolution_id != match4_growth_snapshot_resolution_id:
+		match4_growth_snapshot_resolution_id = resolution_id
+		match4_growth_before_by_slot.clear()
+
+	var total_growth: float = 0.0
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
 		if modifier == null:
 			continue
 
+		var slot_growth: float = 0.0
+
 		for reward_id in modifier.reward_counts:
-			var reward: RewardDefinition = _get_reward_definition(reward_id)
+			var copies: int = int(modifier.reward_counts[reward_id])
+
+			if copies <= 0:
+				continue
+
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
+			)
 
 			if reward == null:
 				continue
 
 			for effect in reward.effects:
 				if (
-					effect.type == RewardEffectType.Type.ADD_MATCH_4_MULTIPLIER_GROWTH
+					effect.type
+					== RewardEffectType.Type.ADD_MATCH_4_MULTIPLIER_GROWTH
 					and effect.color_id == color_id
 				):
-					var accumulated_growth: float = modifier.state.get(
-						"accumulated_growth",
-						0.0
-					)
+					slot_growth += float(effect.amount) * copies
 
-					modifier.state["accumulated_growth"] = (
-						accumulated_growth + amount
-					)
-					
-					_update_reward_slots_ui()
+		if is_zero_approx(slot_growth):
+			continue
 
-					print(
-						"Growth acumulado del modificador ",
-						modifier.modifier_id,
-						": ",
-						modifier.state["accumulated_growth"]
-					)
+		var previous_growth: float = float(
+			modifier.state.get("accumulated_growth", 0.0)
+		)
 
-					return
+		# Guardar sólo el primer valor de esta resolución.
+		if not match4_growth_before_by_slot.has(slot_index):
+			match4_growth_before_by_slot[slot_index] = (
+				previous_growth
+			)
+		
+		_queue_visual_upgrade(
+			&"slot",
+			slot_index,
+			previous_growth,
+			slot_growth,
+			&"accumulated_growth"
+		)
+
+		modifier.state["accumulated_growth"] = (
+			previous_growth + slot_growth
+		)
+
+		total_growth += slot_growth
+
+	# Comprobar que la atribución coincide con el total.
+	if not is_equal_approx(total_growth, amount):
+		push_warning(
+			"Match 4: el crecimiento atribuido a slots "
+			+ "no coincide con el crecimiento total."
+		)
+
+	if not is_zero_approx(total_growth):
+		_refresh_pending_upgrade_ui()
 
 
 #func _unhandled_input(event: InputEvent) -> void:
@@ -1211,173 +1616,196 @@ func _on_score_manager_match_4_multiplier_grown(color_id: int, amount: float) ->
 		#_remove_modifier(0)
 
 
-func _on_score_manager_bombs_scored(detonated_bomb_count: int) -> void:
+func _on_score_manager_bombs_scored(
+	detonated_bomb_count: int
+) -> void:
 	var modifier: ModifierInstance = run_state.get_modifier(
 		"bomb_points_stacker"
 	)
 
-	if modifier == null:
+	if modifier == null or detonated_bomb_count <= 0:
 		return
 
-	var current_charges: int = int(
+	var previous_charges: int = int(
 		modifier.state.get("charges", 0)
 	)
 
-	var gained_charges: int = detonated_bomb_count
+	# Registrar el Upgrade Feedback pendiente.
+	_queue_modifier_visual_upgrade(
+		modifier,
+		&"charges",
+		float(previous_charges),
+		float(detonated_bomb_count)
+	)
 
-	modifier.state["charges"] = current_charges + gained_charges
+	# Actualizar inmediatamente el estado real.
+	modifier.state["charges"] = (
+		previous_charges + detonated_bomb_count
+	)
 
-	score_manager.add_bomb_gem_points_bonus(gained_charges)
-	
-	_update_reward_slots_ui()
-	for slot_index in range(run_state.modifier_slots.size()):
-		if run_state.modifier_slots[slot_index] == modifier:
-			var feedback_text: String
-			if gained_charges == 1:
-				feedback_text = "+1 carga"
-			else:
-				feedback_text = "+%d cargas" % gained_charges
-			hud.show_reward_slot_feedback(
-				slot_index,
-				feedback_text
-			)
-			break
+	score_manager.add_bomb_gem_points_bonus(
+		detonated_bomb_count
+	)
 
-	#print(
-		#"Pólvora | cargas: ",
-		#modifier.state["charges"],
-		#" | bonus BOMB: ",
-		#score_manager.bomb_gem_points_bonus
-	#)
+	# Mantener las cargas anteriores visibles.
+	_refresh_pending_upgrade_ui()
 
 
-func _on_score_manager_l_shape_score_grown(amount: int) -> void:
-	var modifier: ModifierInstance = run_state.get_modifier(
-		"matchL_score_engine"
+func _queue_shape_growth_upgrade(
+	modifier_id: String,
+	amount: int
+) -> void:
+	if amount <= 0:
+		return
+
+	var modifier: ModifierInstance = (
+		run_state.get_modifier(modifier_id)
 	)
 
 	if modifier == null:
 		return
 
-	var accumulated_growth: int = int(
+	var previous_growth: int = int(
 		modifier.state.get("accumulated_growth", 0)
 	)
 
-	modifier.state["accumulated_growth"] = (
-		accumulated_growth + amount
-	)
-	
-	_update_reward_slots_ui()
-	
-	for slot_index in range(run_state.modifier_slots.size()):
-		if run_state.modifier_slots[slot_index] == modifier:
-			hud.show_reward_slot_feedback(
-				slot_index,
-				"+%.0f" % amount
-			)
-			break
-
-
-func _on_score_manager_t_shape_score_grown(amount: int) -> void:
-	var modifier: ModifierInstance = run_state.get_modifier(
-		"matchT_score_engine"
-	)
-
-	if modifier == null:
-		return
-
-	var accumulated_growth: int = int(
-		modifier.state.get("accumulated_growth", 0)
+	_queue_modifier_visual_upgrade(
+		modifier,
+		&"accumulated_growth",
+		float(previous_growth),
+		float(amount)
 	)
 
 	modifier.state["accumulated_growth"] = (
-		accumulated_growth + amount
-	)
-	
-	_update_reward_slots_ui()
-	
-	for slot_index in range(run_state.modifier_slots.size()):
-		if run_state.modifier_slots[slot_index] == modifier:
-			hud.show_reward_slot_feedback(
-				slot_index,
-				"+%.0f" % amount
-			)
-			break
-
-
-func _on_score_manager_cross_shape_score_grown(amount: int) -> void:
-	var modifier: ModifierInstance = run_state.get_modifier(
-		"matchCROSS_score_engine"
+		previous_growth + amount
 	)
 
-	if modifier == null:
-		return
+	_refresh_pending_upgrade_ui()
 
-	var accumulated_growth: int = int(
-		modifier.state.get("accumulated_growth", 0)
+
+func _on_score_manager_l_shape_score_grown(
+	amount: int
+) -> void:
+	_queue_shape_growth_upgrade(
+		"matchL_score_engine",
+		amount
 	)
 
-	modifier.state["accumulated_growth"] = (
-		accumulated_growth + amount
+
+func _on_score_manager_t_shape_score_grown(
+	amount: int
+) -> void:
+	_queue_shape_growth_upgrade(
+		"matchT_score_engine",
+		amount
 	)
-	
-	_update_reward_slots_ui()
-	
-	for slot_index in range(run_state.modifier_slots.size()):
-		if run_state.modifier_slots[slot_index] == modifier:
-			hud.show_reward_slot_feedback(
-				slot_index,
-				"+%.0f" % amount
-			)
-			break
 
 
-func _on_score_manager_bonus_gems_scored(count: int) -> void:
+func _on_score_manager_cross_shape_score_grown(
+	amount: int
+) -> void:
+	_queue_shape_growth_upgrade(
+		"matchCROSS_score_engine",
+		amount
+	)
+
+
+func _on_score_manager_bonus_gems_scored(
+	count: int
+) -> void:
 	var modifier: ModifierInstance = run_state.get_modifier(
 		"bonus_gem_score_engine"
 	)
 
-	if modifier == null:
+	if modifier == null or count <= 0:
 		return
 
-	var current_charges: int = int(
+	var previous_charges: int = int(
 		modifier.state.get("charges", 0)
 	)
 
-	var gained_charges: int = count
+	_queue_modifier_visual_upgrade(
+		modifier,
+		&"charges",
+		float(previous_charges),
+		float(count),
+		&"bonus",
+		previous_charges > 0
+	)
 
-	modifier.state["charges"] = current_charges + gained_charges
+	# El scoring sigue actualizándose inmediatamente.
+	modifier.state["charges"] = previous_charges + count
+	score_manager.add_bonus_gem_points_bonus(count)
 
-	score_manager.add_bonus_gem_points_bonus(gained_charges)
-	
-	_update_reward_slots_ui()
+	_refresh_pending_upgrade_ui()
 
-	#print(
-		#"BONUS | cargas: ",
-		#modifier.state["charges"],
-		#" | BONUS extra: ",
-		#score_manager.bonus_gem_points_bonus
-	#)
 
-	var feedback_text: String
 
-	if gained_charges == 1:
-		feedback_text = "+1 carga"
+
+func _on_score_manager_scoring_level_changed(
+	source: int,
+	new_level: int,
+	amount: int,
+	origin: StringName
+) -> void:
+	if origin == &"engine":
+		_queue_visual_upgrade(
+			&"level",
+			source,
+			float(new_level - amount),
+			float(amount),
+			&"level"
+		)
+
+		_refresh_pending_upgrade_ui()
 	else:
-		feedback_text = "+%d cargas" % gained_charges
+		# Los niveles concedidos directamente mantienen su feedback inmediato.
+		_refresh_pending_upgrade_ui()
 
+		hud.show_scoring_level_feedback(
+			source,
+			amount
+		)
+
+
+
+func _react_to_scoring_level_engine(source: int) -> void:
 	for slot_index in range(run_state.modifier_slots.size()):
-		if run_state.modifier_slots[slot_index] == modifier:
-			hud.show_reward_slot_feedback(
-				slot_index,
-				feedback_text
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
+		if modifier == null:
+			continue
+
+		var engine_applied: bool = false
+
+		for reward_id in modifier.reward_counts:
+			if int(modifier.reward_counts[reward_id]) <= 0:
+				continue
+
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
 			)
-			break
 
+			if reward == null:
+				continue
 
-func _on_score_manager_scoring_level_changed(source: int, _new_level: int, amount: int) -> void:
-	hud.set_scoring_levels(score_manager.get_scoring_levels())
-	hud.show_scoring_level_feedback(source, amount)
+			for effect in reward.effects:
+				if (
+					effect.type
+					== RewardEffectType.Type.ADD_SCORING_LEVEL_GROWTH
+					and effect.scoring_source == source
+					and int(effect.amount) > 0
+				):
+					engine_applied = true
+					break
+
+			if engine_applied:
+				break
+
+		if engine_applied:
+			hud.react_reward_slot(slot_index)
 
 
 func _on_hud_upgrade_roll_requested() -> void:
@@ -1457,7 +1885,430 @@ func _on_run_state_coins_changed(
 	hud.show_coins_feedback(gained_amount)
 
 
-func _on_score_manager_match_score_multiplier_changed(color_id: int, _new_multiplier: float, _amount: float) -> void:
-	hud.set_match_score_multipliers(score_manager.get_match_score_multipliers())
+func _on_score_manager_match_score_multiplier_changed(
+	color_id: int,
+	new_multiplier: float,
+	amount: float,
+	origin: StringName
+) -> void:
+	if origin == &"match4_engine":
+		_queue_visual_upgrade(
+			&"color",
+			color_id,
+			new_multiplier - amount,
+			amount,
+			&"multiplier"
+		)
 
-	hud.show_match_score_multiplier_feedback(color_id)
+		_refresh_pending_upgrade_ui()
+	else:
+		# Las mejoras directas mantienen
+		# su actualización inmediata.
+		_refresh_pending_upgrade_ui()
+
+		hud.show_match_score_multiplier_feedback(
+			color_id
+		)
+
+
+func _on_scoring_feedback_scoring_step_applied(
+	resolution_id: int,
+	step: Dictionary
+) -> void:
+	var source: StringName = step["source"]
+
+	match source:
+		&"cascade":
+			_react_to_cascade_multiplier_rewards(
+				resolution_id
+			)
+
+		&"bomb_chain":
+			_react_to_bomb_chain_rewards(
+				resolution_id
+			)
+
+		&"shape_bonus":
+			_react_to_shape_score_engine(
+				resolution_id,
+				int(step.get("scoring_source", -1))
+			)
+
+		&"color":
+			_react_to_color_rewards(
+				resolution_id,
+				int(step.get("color_id", -1))
+			)
+
+		&"multi":
+			_react_to_multi_multiplier_rewards(resolution_id)
+
+		&"bomb_multi":
+			_react_to_multi_multiplier_rewards(resolution_id)
+
+
+func _react_to_cascade_multiplier_rewards(
+	resolution_id: int
+) -> void:
+	# Una sola reacción por resolución.
+	if resolution_id == last_cascade_reaction_resolution_id:
+		return
+
+	var reacted: bool = false
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
+		if modifier == null:
+			continue
+
+		var slot_applies_modifier: bool = false
+
+		for reward_id in modifier.reward_counts:
+			if int(modifier.reward_counts[reward_id]) <= 0:
+				continue
+
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
+			)
+
+			if reward == null:
+				continue
+
+			for effect in reward.effects:
+				if (
+					effect.type
+					== RewardEffectType.Type.ADD_CASCADE_MATCH_SCORE_MULTIPLIER
+					and not is_zero_approx(float(effect.amount))
+				):
+					slot_applies_modifier = true
+					break
+
+			if slot_applies_modifier:
+				break
+
+		if slot_applies_modifier:
+			hud.react_reward_slot(slot_index)
+			reacted = true
+
+	if reacted:
+		last_cascade_reaction_resolution_id = resolution_id
+
+
+func _react_to_bomb_chain_rewards(
+	resolution_id: int
+) -> void:
+	if resolution_id == last_bomb_chain_reaction_resolution_id:
+		return
+
+	var reacted: bool = false
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
+		if modifier == null:
+			continue
+
+		var slot_applies_modifier: bool = false
+
+		for reward_id in modifier.reward_counts:
+			if int(modifier.reward_counts[reward_id]) <= 0:
+				continue
+
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
+			)
+
+			if reward == null:
+				continue
+
+			for effect in reward.effects:
+				if (
+					effect.type
+					== RewardEffectType.Type.ADD_BOMB_CHAIN_MULTIPLIER_GROWTH
+					and not is_zero_approx(float(effect.amount))
+				):
+					slot_applies_modifier = true
+					break
+
+			if slot_applies_modifier:
+				break
+
+		if slot_applies_modifier:
+			hud.react_reward_slot(slot_index)
+			reacted = true
+
+	if reacted:
+		last_bomb_chain_reaction_resolution_id = resolution_id
+
+
+func _react_to_shape_score_engine(
+	resolution_id: int,
+	scoring_source: int
+) -> void:
+	var effect_type: RewardEffectType.Type
+
+	match scoring_source:
+		score_manager.ScoringSource.L_SHAPE:
+			effect_type = RewardEffectType.Type.ADD_L_SHAPE_SCORE_GROWTH
+
+		score_manager.ScoringSource.T_SHAPE:
+			effect_type = RewardEffectType.Type.ADD_T_SHAPE_SCORE_GROWTH
+
+		score_manager.ScoringSource.CROSS_SHAPE:
+			effect_type = RewardEffectType.Type.ADD_CROSS_SHAPE_SCORE_GROWTH
+
+		_:
+			return
+
+	# Evitar varias reacciones del mismo slot
+	# durante una resolución.
+	if resolution_id != last_shape_reaction_resolution_id:
+		last_shape_reaction_resolution_id = resolution_id
+		shape_reacted_slots.clear()
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if shape_reacted_slots.has(slot_index):
+			continue
+
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
+		if modifier == null:
+			continue
+
+		var engine_applied: bool = false
+
+		for reward_id in modifier.reward_counts:
+			if int(modifier.reward_counts[reward_id]) <= 0:
+				continue
+
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
+			)
+
+			if reward == null:
+				continue
+
+			for effect in reward.effects:
+				if (
+					effect.type == effect_type
+					and int(effect.amount) > 0
+				):
+					engine_applied = true
+					break
+
+			if engine_applied:
+				break
+
+		if engine_applied:
+			shape_reacted_slots[slot_index] = true
+			hud.react_reward_slot(slot_index)
+
+
+func _react_to_multi_multiplier_rewards(
+	resolution_id: int
+) -> void:
+	# Una reacción por resolución.
+	if resolution_id == last_multi_reaction_resolution_id:
+		return
+
+	var reacted: bool = false
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
+		if modifier == null:
+			continue
+
+		var slot_applies_modifier: bool = false
+
+		for reward_id in modifier.reward_counts:
+			if int(modifier.reward_counts[reward_id]) <= 0:
+				continue
+
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
+			)
+
+			if reward == null:
+				continue
+
+			for effect in reward.effects:
+				if (
+					effect.type
+					== RewardEffectType.Type.ADD_MULTI_GEM_MULTIPLIER_BONUS
+					and not is_zero_approx(float(effect.amount))
+				):
+					slot_applies_modifier = true
+					break
+
+			if slot_applies_modifier:
+				break
+
+		if slot_applies_modifier:
+			hud.react_reward_slot(slot_index)
+			reacted = true
+
+	if reacted:
+		last_multi_reaction_resolution_id = resolution_id
+
+
+func _react_to_color_rewards(
+	resolution_id: int,
+	color_id: int
+) -> void:
+	if color_id < 0:
+		return
+
+	# Una reacción por slot y resolución.
+	if resolution_id != last_color_trigger_resolution_id:
+		last_color_trigger_resolution_id = resolution_id
+		color_triggered_slots.clear()
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if color_triggered_slots.has(slot_index):
+			continue
+
+		var modifier: ModifierInstance = (
+			run_state.modifier_slots[slot_index]
+		)
+
+		if modifier == null:
+			continue
+
+		var direct_color_applied: bool = false
+		var match4_engine_installed: bool = false
+
+		# Identificar qué efectos de color contiene el slot.
+		for reward_id in modifier.reward_counts:
+			if int(modifier.reward_counts[reward_id]) <= 0:
+				continue
+
+			var reward: RewardDefinition = (
+				_get_reward_definition(reward_id)
+			)
+
+			if reward == null:
+				continue
+
+			for effect in reward.effects:
+				if effect.color_id != color_id:
+					continue
+
+				match effect.type:
+					RewardEffectType.Type.ADD_MATCH_SCORE_MULTIPLIER:
+						if not is_zero_approx(
+							float(effect.amount)
+						):
+							direct_color_applied = true
+
+					RewardEffectType.Type.ADD_MATCH_4_MULTIPLIER_GROWTH:
+						if float(effect.amount) > 0.0:
+							match4_engine_installed = true
+
+		# Comprobar si el engine de Match 4
+		# está utilizando un acumulado anterior.
+		var match4_engine_applied: bool = false
+
+		if match4_engine_installed:
+			var accumulated_used: float = float(
+				modifier.state.get("accumulated_growth", 0.0)
+			)
+
+			# El crecimiento de esta resolución todavía
+			# no debe considerarse aplicado.
+			if (
+				resolution_id == match4_growth_snapshot_resolution_id
+				and match4_growth_before_by_slot.has(slot_index)
+			):
+				accumulated_used = float(
+					match4_growth_before_by_slot[slot_index]
+				)
+
+			match4_engine_applied = accumulated_used > 0.0
+
+		# El slot reacciona si cualquiera de los dos
+		# efectos ha contribuido realmente.
+		if (
+			not direct_color_applied
+			and not match4_engine_applied
+		):
+			continue
+
+		color_triggered_slots[slot_index] = true
+		hud.react_reward_slot(slot_index)
+
+
+func _react_to_modifier_id(modifier_id: String) -> void:
+	var modifier: ModifierInstance = (
+		run_state.get_modifier(modifier_id)
+	)
+
+	if modifier == null:
+		return
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.react_reward_slot(slot_index)
+			return
+
+
+func _on_scoring_feedback_bonus_feedback_shown(
+	resolution_id: int
+) -> void:
+	_flush_visual_upgrades(
+		resolution_id,
+		&"bonus"
+	)
+
+
+func _on_board_bomb_generated() -> void:
+	var resolution_id: int = (
+		score_manager.scoring_resolution_id
+	)
+
+	# Una reacción por resolución.
+	if (
+		resolution_id
+		== last_bomb_generator_reaction_resolution_id
+	):
+		return
+
+	var modifier: ModifierInstance = (
+		run_state.get_modifier("bomb_generator")
+	)
+
+	if modifier == null:
+		return
+
+	# Reutilizar el Trigger Feedback existente.
+	_react_to_modifier_id("bomb_generator")
+
+	last_bomb_generator_reaction_resolution_id = (
+		resolution_id
+	)
+
+func _on_scoring_feedback_score_points_arrived(
+	amount: int
+) -> void:
+	if amount <= 0:
+		return
+
+	# No superar la puntuación real.
+	visible_score = mini(
+		current_score,
+		visible_score + amount
+	)
+
+	hud.set_score(
+		visible_score,
+		current_target_score
+	)

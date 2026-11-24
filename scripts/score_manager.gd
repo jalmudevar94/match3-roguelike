@@ -77,8 +77,8 @@ var scoring_level_growth: Dictionary = {
 	ScoringSource.BOMB: 0
 }
 var encounter_cascade_score_multiplier: float = 1.0
-
 var scoring_resolution_id: int = 0
+var direct_score_sources: Array[Dictionary] = []
 
 enum ScoreEventType {
 	MATCH_3,
@@ -89,7 +89,8 @@ enum ScoreEventType {
 	CROSS_SHAPE,
 	BOMB,
 	BONUS,
-	CASCADE_SPECIAL_TYPE
+	CASCADE_SPECIAL_TYPE,
+	REWARD_DIRECT_SCORE
 }
 
 enum ScoringSource {
@@ -110,8 +111,8 @@ signal l_shape_score_grown(amount: int)
 signal t_shape_score_grown(amount: int)
 signal cross_shape_score_grown(amount: int)
 signal bonus_gems_scored(count: int)
-signal scoring_level_changed(source: ScoringSource, new_level: int, amount: int)
-signal match_score_multiplier_changed(color_id: int,new_multiplier: float,amount: float)
+signal scoring_level_changed(source: ScoringSource, new_level: int, amount: int, origin: StringName)
+signal match_score_multiplier_changed(color_id: int, new_multiplier: float, amount: float, origin: StringName)
 
 
 #func _get_score_for_match(match_result: MatchResult) -> int:
@@ -168,6 +169,9 @@ func _on_board_resolution_completed(
 #	MATCHES POINTS
 	scoring_resolution_id += 1
 	var current_resolution_id: int = scoring_resolution_id
+	
+	var cascade_direct_score: int = 0
+	var cascade_scored_match_count: int = 0
 
 	var match_score: int = 0
 	var normal_match_scores: Dictionary = {
@@ -275,9 +279,13 @@ func _on_board_resolution_completed(
 			* current_cascade_multiplier
 		)
 
-		shape_score += current_cascade_bonus
-		
 		match_score += shape_score
+
+		if current_cascade_bonus != 0:
+			cascade_direct_score += current_cascade_bonus
+
+		if is_cascade:
+			cascade_scored_match_count += 1
 		
 		var event_type: int
 		
@@ -329,6 +337,7 @@ func _on_board_resolution_completed(
 
 			shape_scoring_steps.append({
 				"source": &"shape_bonus",
+				"scoring_source": scoring_source,
 				"bonus": shape_score_bonus,
 				"value": roundi(running_shape_score)
 			})
@@ -341,6 +350,7 @@ func _on_board_resolution_completed(
 
 			shape_scoring_steps.append({
 				"source": &"color",
+				"color_id": color_id,
 				"multiplier": color_multiplier,
 				"value": roundi(running_shape_score)
 			})
@@ -363,15 +373,6 @@ func _on_board_resolution_completed(
 				"source": &"cascade",
 				"multiplier": current_cascade_multiplier,
 				"value": roundi(running_shape_score)
-			})
-
-		if current_cascade_bonus != 0:
-			shape_active_modifiers.append(&"cascade_bonus")
-
-			shape_scoring_steps.append({
-				"source": &"cascade_bonus",
-				"bonus": current_cascade_bonus,
-				"value": shape_score
 			})
 
 		var individual_shape_event: Dictionary = {
@@ -418,20 +419,6 @@ func _on_board_resolution_completed(
 	for match_result in match_results:
 		if matches_in_shapes.has(match_result):
 			continue
-
-		#var current_match_score: int = _get_score_for_match(match_result)
-		#
-		#var multi_multiplier: float = _get_multi_multiplier_for_gems(match_result.gems)
-#
-		#current_match_score = roundi(
-			#current_match_score
-			#* multi_multiplier
-			#* current_cascade_multiplier
-		#)
-#
-		#current_match_score += current_cascade_bonus
-
-		#match_score += current_match_score
 		
 		var scoring_source: ScoringSource = (
 			_get_scoring_source_for_match_length(
@@ -460,7 +447,11 @@ func _on_board_resolution_completed(
 			* current_cascade_multiplier
 		)
 
-		current_match_score += current_cascade_bonus
+		if current_cascade_bonus != 0:
+			cascade_direct_score += current_cascade_bonus
+
+		if is_cascade:
+			cascade_scored_match_count += 1
 
 		var scoring_steps: Array[Dictionary] = []
 
@@ -477,6 +468,7 @@ func _on_board_resolution_completed(
 
 			scoring_steps.append({
 				"source": &"color",
+				"color_id": match_result.color_id,
 				"multiplier": color_multiplier,
 				"value": roundi(running_score)
 			})
@@ -498,21 +490,8 @@ func _on_board_resolution_completed(
 				"multiplier": current_cascade_multiplier,
 				"value": roundi(running_score)
 			})
-
-		if current_cascade_bonus != 0:
-			scoring_steps.append({
-				"source": &"cascade_bonus",
-				"bonus": current_cascade_bonus,
-				"value": current_match_score
-			})
 			
 		match_score += current_match_score
-
-		#var scoring_source: ScoringSource = (
-			#_get_scoring_source_for_match_length(
-				#match_result.length
-			#)
-		#)
 		
 		var event_type: ScoreEventType
 
@@ -533,8 +512,6 @@ func _on_board_resolution_completed(
 			active_modifiers.append(&"multi")
 		if not is_equal_approx(current_cascade_multiplier, 1.0):
 			active_modifiers.append(&"cascade")
-		if current_cascade_bonus != 0:
-			active_modifiers.append(&"cascade_bonus")
 		
 		var match_position: Vector2 = Vector2.ZERO
 
@@ -578,7 +555,8 @@ func _on_board_resolution_completed(
 
 		add_match_score_multiplier(
 			match_result.color_id,
-			growth_amount
+			growth_amount,
+			&"match4_engine"
 		)
 
 		if growth_amount > 0.0:
@@ -611,7 +589,15 @@ func _on_board_resolution_completed(
 		1 + chained_bomb_count * bomb_chain_multiplier_growth
 	)
 
+	
 	var bomb_score_before_chain: float = 0.0
+	var bomb_multi_extra: float = 0.0
+	var bomb_multi_count: int = 0
+
+	# Capturar el bonus utilizado en esta explosión
+	# antes de que Pólvora gane nuevas cargas.
+	var bomb_points_bonus_used: int = bomb_gem_points_bonus
+
 	var bomb_gem_points: int = (
 		get_level_adjusted_base_score(
 			ScoringSource.BOMB
@@ -625,7 +611,13 @@ func _on_board_resolution_completed(
 		if gem.special_type == Gem.SpecialType.MULTI:
 			current_gem_score *= _get_multi_gem_multiplier()
 
+			bomb_multi_extra += (
+				current_gem_score - bomb_gem_points
+			)
+			bomb_multi_count += 1
+
 		bomb_score_before_chain += current_gem_score
+
 
 	var bomb_score: int = roundi(
 		bomb_score_before_chain * bomb_chain_multiplier
@@ -641,14 +633,30 @@ func _on_board_resolution_completed(
 	if not detonated_bombs.is_empty():
 		bombs_scored.emit(detonated_bombs.size())
 	
-	var resolution_score: int = match_score + bonus_score + bomb_score + cascade_special_type_score
+	var resolution_score: int = (
+		match_score
+		+ cascade_direct_score
+		+ bonus_score
+		+ bomb_score
+		+ cascade_special_type_score
+	)
+	if cascade_direct_score > 0:
+		print(
+			"DIRECT SCORE: ",
+			cascade_scored_match_count,
+			" × ",
+			current_cascade_bonus,
+			" = ",
+			cascade_direct_score
+		)
 	score += resolution_score
 	score_changed.emit(score)
 	
 	for source in pending_scoring_level_growth:
 		add_scoring_level(
 			source,
-			pending_scoring_level_growth[source]
+			pending_scoring_level_growth[source],
+			&"engine"
 		)
 	
 	var score_events: Array[Dictionary] = []
@@ -679,14 +687,113 @@ func _on_board_resolution_completed(
 	for shape_event in shape_events:
 		score_events.append(shape_event)
 	
+	if cascade_direct_score > 0:
+		var contributions: Array[Dictionary] = (
+			_get_direct_score_contributions(
+				&"cascade_match",
+				cascade_scored_match_count
+			)
+		)
+
+		score_events.append({
+			"type": ScoreEventType.REWARD_DIRECT_SCORE,
+			"trigger": &"cascade_match",
+			"count": cascade_scored_match_count,
+			"score": cascade_direct_score,
+			"contributions": contributions
+		})
+	
 	if explosion_affected_gems.size() > 0:
-		var bomb_event: Dictionary = {
+		# Centro de las bombas detonadas.
+		# Si no hay ninguna disponible, usar las gemas afectadas.
+		var bomb_position: Vector2 = Vector2.ZERO
+		var bomb_position_gems: Array[Gem] = detonated_bombs
+
+		if bomb_position_gems.is_empty():
+			bomb_position_gems = explosion_affected_gems
+
+		for gem in bomb_position_gems:
+			bomb_position += gem.global_position
+
+		bomb_position /= bomb_position_gems.size()
+
+		# Construcción de la explicación visual.
+		var bomb_steps: Array[Dictionary] = []
+		var bomb_active_modifiers: Array[StringName] = []
+
+		var bomb_base_score: int = (
+			explosion_affected_gems.size() * bomb_gem_points
+		)
+
+		bomb_steps.append({
+			"source": &"base",
+			"label": "BOMB",
+			"value": bomb_base_score
+		})
+
+		# MULTI afecta sólo a las gemas correspondientes.
+		if not is_zero_approx(bomb_multi_extra):
+			bomb_active_modifiers.append(&"bomb_multi")
+
+			bomb_steps.append({
+				"source": &"bomb_multi",
+				"bonus": bomb_multi_extra,
+				"count": bomb_multi_count,
+				"value": roundi(bomb_score_before_chain)
+			})
+
+		# El multiplicador de cadena afecta al total.
+		if not is_equal_approx(bomb_chain_multiplier, 1.0):
+			bomb_active_modifiers.append(&"bomb_chain")
+
+			bomb_steps.append({
+				"source": &"bomb_chain",
+				"multiplier": bomb_chain_multiplier,
+				"value": bomb_score
+			})
+
+		var individual_bomb_event: Dictionary = {
+			"type": ScoreEventType.BOMB,
+			"count": 1,
+			"score": bomb_score,
+			"position": bomb_position,
+			"active_modifiers": bomb_active_modifiers,
+			"steps": bomb_steps,
+			"details": {
+				"affected_gems": explosion_affected_gems.size(),
+				"detonated_bombs": detonated_bombs.size(),
+				"base_per_gem": bomb_gem_points,
+				"base_score": bomb_base_score,
+				"bomb_points_bonus_used": bomb_points_bonus_used,
+				"multi_extra": bomb_multi_extra,
+				"multi_count": bomb_multi_count,
+				"chain_multiplier": bomb_chain_multiplier
+			}
+		}
+
+		score_events.append({
 			"type": ScoreEventType.BOMB,
 			"count": explosion_affected_gems.size(),
-			"score": bomb_score
-			}
-		score_events.append(bomb_event)
+			"score": bomb_score,
+			"matches": [individual_bomb_event]
+		})
 	
+	if cascade_special_type_count > 0 and cascade_special_type_score > 0:
+		var contributions: Array[Dictionary] = (
+			_get_direct_score_contributions(
+				&"cascade_special_type",
+				cascade_special_type_count
+			)
+		)
+
+		score_events.append({
+			"type": ScoreEventType.REWARD_DIRECT_SCORE,
+			"trigger": &"cascade_special_type",
+			"count": cascade_special_type_count,
+			"score": cascade_special_type_score,
+			"contributions": contributions
+		})
+
 	if bonus_gem_count > 0:
 		var bonus_event: Dictionary = {
 			"type": ScoreEventType.BONUS,
@@ -695,17 +802,81 @@ func _on_board_resolution_completed(
 			}
 		score_events.append(bonus_event)
 	
-	if cascade_special_type_count > 0 and cascade_special_type_score > 0:
-		var cascade_special_type_event: Dictionary = {
-			"type": ScoreEventType.CASCADE_SPECIAL_TYPE,
-			"count": cascade_special_type_count,
-			"score": cascade_special_type_score
-		}
-		score_events.append(cascade_special_type_event)
-	
 	for event in score_events:
 		event["resolution_id"] = current_resolution_id
+
+		if event.has("contributions"):
+			var attributed_score: int = 0
+
+			for contribution in event["contributions"]:
+				attributed_score += int(contribution["score"])
+
+			print(
+				"DIRECT SOURCE CHECK: ",
+				"real=", event["score"],
+				" | attributed=", attributed_score,
+				" | contributions=", event["contributions"]
+			)
+
+			assert(
+				attributed_score == int(event["score"]),
+				"Las contribuciones directas no coinciden con el score."
+			)
+
 		score_event_created.emit(event)
+
+
+func _get_direct_score_contributions(
+	trigger: StringName,
+	unit_count: int
+) -> Array[Dictionary]:
+	var contributions: Array[Dictionary] = []
+	var contributions_by_slot: Dictionary = {}
+
+	if unit_count <= 0:
+		return contributions
+
+	for source in direct_score_sources:
+		if source["trigger"] != trigger:
+			continue
+
+		var slot_index: int = int(source["slot_index"])
+		var reward_score: int = (
+			int(source["points_per_trigger"]) * unit_count
+		)
+
+		if reward_score <= 0:
+			continue
+
+		if not contributions_by_slot.has(slot_index):
+			contributions_by_slot[slot_index] = {
+				"slot_index": slot_index,
+				"score": 0,
+				"sources": []
+			}
+
+		var contribution: Dictionary = (
+			contributions_by_slot[slot_index]
+		)
+
+		contribution["score"] = (
+			int(contribution["score"]) + reward_score
+		)
+
+		contribution["sources"].append({
+			"reward_id": source["reward_id"],
+			"score": reward_score
+		})
+
+		contributions_by_slot[slot_index] = contribution
+
+	for slot_index in contributions_by_slot:
+		contributions.append(
+			contributions_by_slot[slot_index]
+		)
+
+	return contributions
+
 
 
 func _get_multi_gem_multiplier() -> float:
@@ -798,7 +969,8 @@ func get_match_score_multipliers() -> Array[float]:
 
 func add_scoring_level(
 	source: ScoringSource,
-	amount: int
+	amount: int,
+	origin: StringName = &"direct"
 ) -> void:
 	assert(
 		scoring_levels.has(source),
@@ -811,7 +983,7 @@ func add_scoring_level(
 
 	scoring_levels[source] += amount
 
-	scoring_level_changed.emit(source, scoring_levels[source], amount)
+	scoring_level_changed.emit(source, scoring_levels[source], amount, origin)
 
 
 func reset_scoring_levels() -> void:
@@ -908,15 +1080,31 @@ func get_scoring_source_base_score(
 	return base_score
 
 
-func add_match_score_multiplier(color_id: int, amount: float) -> void:
+func set_direct_score_sources(
+	sources: Array[Dictionary]
+) -> void:
+	direct_score_sources = sources.duplicate(true)
+
+
+func add_match_score_multiplier(
+	color_id: int,
+	amount: float,
+	origin: StringName = &"direct"
+) -> void:
 	assert(
-		color_id >= 0 and color_id < match_score_multipliers.size(),
+		color_id >= 0
+		and color_id < match_score_multipliers.size(),
 		"El color_id no corresponde a ningún color"
 	)
 
 	match_score_multipliers[color_id] += amount
 
-	match_score_multiplier_changed.emit(color_id,match_score_multipliers[color_id],amount)
+	match_score_multiplier_changed.emit(
+		color_id,
+		match_score_multipliers[color_id],
+		amount,
+		origin
+	)
 
 
 func remove_match_score_multiplier(color_id: int, amount: float) -> void:
