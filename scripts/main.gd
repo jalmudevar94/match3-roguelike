@@ -467,6 +467,152 @@ func _show_direct_score_feedback(
 		)
 
 
+func _show_bomb_generator_upgrade_feedback(
+	reward: RewardDefinition
+) -> void:
+	if reward.modifier_id != "bomb_generator":
+		return
+
+	var new_shapes: PackedStringArray = []
+
+	for effect in reward.effects:
+		match effect.type:
+			RewardEffectType.Type.ENABLE_BOMB_MATCH_5:
+				new_shapes.append("Match 5")
+
+			RewardEffectType.Type.ENABLE_BOMB_MATCH_L:
+				new_shapes.append("Match L")
+
+			RewardEffectType.Type.ENABLE_BOMB_MATCH_T:
+				new_shapes.append("Match T")
+
+			RewardEffectType.Type.ENABLE_BOMB_MATCH_CROSS:
+				new_shapes.append("Match +")
+
+	if new_shapes.is_empty():
+		return
+
+	var modifier: ModifierInstance = (
+		run_state.get_modifier("bomb_generator")
+	)
+
+	if modifier == null:
+		return
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				"".join(new_shapes) + " -> BOMB"
+			)
+			return
+
+
+func _show_cascade_multiplier_upgrade_feedback(
+	reward: RewardDefinition
+) -> void:
+	if reward.id != "cascade_match_score_multiplier_upgrade":
+		return
+
+	var added_multiplier: float = 0.0
+
+	for effect in reward.effects:
+		if (
+			effect.type
+			== RewardEffectType.Type.ADD_CASCADE_MATCH_SCORE_MULTIPLIER
+		):
+			added_multiplier += float(effect.amount)
+
+	if is_zero_approx(added_multiplier):
+		return
+
+	# Localizar el modificador que acaba de mejorar.
+	var modifier: ModifierInstance = (
+		run_state.get_modifier(reward.modifier_id)
+	)
+
+	if modifier == null:
+		return
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				"Cascada + ×%.1f" % added_multiplier
+			)
+			return
+
+
+func _show_bomb_chain_first_upgrade_feedback(
+	reward: RewardDefinition,
+	previous_stacks: int
+) -> void:
+	if reward.id != "bomb_chain_multiplier_upgrade":
+		return
+
+	# Los stacks posteriores ya tienen feedback genérico.
+	if previous_stacks > 0:
+		return
+
+	var added_growth: float = 0.0
+
+	for effect in reward.effects:
+		if (
+			effect.type
+			== RewardEffectType.Type.ADD_BOMB_CHAIN_MULTIPLIER_GROWTH
+		):
+			added_growth += float(effect.amount)
+
+	if is_zero_approx(added_growth):
+		return
+
+	var modifier: ModifierInstance = (
+		run_state.get_modifier(reward.modifier_id)
+	)
+
+	if modifier == null:
+		return
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				"Cadena BOMB + ×%.1f" % added_growth
+			)
+			return
+
+
+func _show_stack_upgrade_feedback(
+	reward: RewardDefinition,
+	previous_stacks: int
+) -> void:
+	# La primera adquisición no es un stack adicional.
+	if previous_stacks <= 0:
+		return
+
+	var modifier: ModifierInstance = (
+		run_state.get_modifier(reward.modifier_id)
+	)
+
+	if modifier == null:
+		return
+
+	var current_stacks: int = int(
+		modifier.reward_counts.get(reward.id, 0)
+	)
+
+	if current_stacks <= previous_stacks:
+		return
+
+	for slot_index in range(run_state.modifier_slots.size()):
+		if run_state.modifier_slots[slot_index] == modifier:
+			hud.show_reward_slot_feedback(
+				slot_index,
+				"+1 stack (x%d)" % current_stacks
+			)
+			return
+
+
 func _print_encounter_score_summary(victory: bool) -> void:
 	encounter_log_lines.clear()
 
@@ -785,6 +931,18 @@ func _on_hud_reward_selected(option_index: int) -> void:
 	)
 
 	var reward: RewardDefinition = current_reward_options[option_index]
+	
+	var previous_stacks: int = 0
+
+	if reward.occupies_slot:
+		var existing_modifier: ModifierInstance = (
+			run_state.get_modifier(reward.modifier_id)
+		)
+
+		if existing_modifier != null:
+			previous_stacks = int(
+				existing_modifier.reward_counts.get(reward.id, 0)
+			)
 
 	if reward.occupies_slot:
 		if not _try_add_modifier_reward(reward):
@@ -797,8 +955,12 @@ func _on_hud_reward_selected(option_index: int) -> void:
 	_apply_reward(reward)
 	_record_reward_acquired(reward)
 	_update_reward_slots_ui()
+	_show_cascade_multiplier_upgrade_feedback(reward)
 
 	await _finish_reward_selection()
+	_show_bomb_generator_upgrade_feedback(reward)
+	_show_stack_upgrade_feedback(reward, previous_stacks)
+	_show_bomb_chain_first_upgrade_feedback(reward,previous_stacks)
 
 
 func _try_add_modifier_reward(reward: RewardDefinition) -> bool:
@@ -1493,12 +1655,125 @@ func _update_reward_slots_ui() -> void:
 			else:
 				state_text = "+%.0f acumulado" % accumulated_growth
 
+
+		var effect_display: Dictionary = (
+			_get_modifier_effect_display(modifier)
+		)
+
+		var updated_title: String = str(effect_display["title"])
+
+		if not updated_title.is_empty():
+			title = updated_title
+
+		var effect_text: String = str(
+			effect_display["effect_text"]
+		)
+
+		if not effect_text.is_empty():
+			if state_text.is_empty():
+				state_text = effect_text
+			else:
+				state_text = effect_text + "\n" + state_text
+
+		if modifier.modifier_id == "bonus_gem_score_engine":
+			var copies: int = int(
+				modifier.reward_counts.get(
+					"bonus_gem_score_engine", 0
+				)
+			)
+
+			if copies > 0:
+				var charge_word: String = (
+					"carga" if copies == 1 else "cargas"
+				)
+
+				title = "Cada BONUS acumula %d %s" % [
+					copies,
+					charge_word
+				]
+
 		hud.set_reward_slot(
 			slot_index,
 			title,
 			"\n\n".join(tooltip_lines),
 			state_text
 		)
+
+
+func _get_modifier_effect_display(
+	modifier: ModifierInstance
+) -> Dictionary:
+	var totals: Dictionary = {}
+
+	for reward_id in modifier.reward_counts:
+		var copies: int = int(
+			modifier.reward_counts[reward_id]
+		)
+
+		if copies <= 0:
+			continue
+
+		var reward: RewardDefinition = (
+			_get_reward_definition(reward_id)
+		)
+
+		if reward == null:
+			continue
+
+		for effect in reward.effects:
+			var effect_type: int = int(effect.type)
+
+			totals[effect_type] = (
+				float(totals.get(effect_type, 0.0))
+				+ float(effect.amount) * copies
+			)
+
+	var title_override: String = ""
+	var effect_lines: Array[String] = []
+
+	for effect_type in totals:
+		var total: float = float(totals[effect_type])
+
+		match effect_type:
+			RewardEffectType.Type.ADD_BONUS_GEM_POINTS_BONUS:
+				title_override = (
+					"Bonus +%d puntos" % roundi(total)
+				)
+
+			RewardEffectType.Type.ADD_MULTI_GEM_MULTIPLIER_BONUS:
+				title_override = (
+					"MULTI +%.1f multiplicador" % total
+				)
+
+			RewardEffectType.Type.ADD_MATCH_4_MULTIPLIER_GROWTH:
+				effect_lines.append(
+					"+%.0f%% por Match 4" % (total * 100.0)
+				)
+
+			RewardEffectType.Type.ADD_BOMB_CHAIN_MULTIPLIER_GROWTH:
+				effect_lines.append(
+					"+%.1f al multiplicador de cadena" % total
+				)
+
+			RewardEffectType.Type.ADD_CASCADE_MATCH_SCORE_BONUS:
+				effect_lines.append(
+					"+%d puntos por match en cascada" % roundi(total)
+				)
+
+			RewardEffectType.Type.ADD_CASCADE_MATCH_SCORE_MULTIPLIER:
+				effect_lines.append(
+					"+%.1f al multiplicador de cascada" % total
+				)
+
+			RewardEffectType.Type.ADD_CASCADE_SPECIAL_TYPE_SCORE_BONUS:
+				effect_lines.append(
+					"+%d puntos por especial en cascada" % roundi(total)
+				)
+
+	return {
+		"title": title_override,
+		"effect_text": "\n".join(effect_lines)
+	}
 
 
 func _on_board_resolution_for_discovery(
@@ -1720,26 +1995,36 @@ func _on_score_manager_bonus_gems_scored(
 	if modifier == null or count <= 0:
 		return
 
+	var copies: int = int(
+		modifier.reward_counts.get("bonus_gem_score_engine", 0)
+	)
+
+	if copies <= 0:
+		return
+
 	var previous_charges: int = int(
 		modifier.state.get("charges", 0)
 	)
+
+	# Cada copia aporta una carga por gema BONUS.
+	var gained_charges: int = count * copies
 
 	_queue_modifier_visual_upgrade(
 		modifier,
 		&"charges",
 		float(previous_charges),
-		float(count),
+		float(gained_charges),
 		&"bonus",
 		previous_charges > 0
 	)
 
-	# El scoring sigue actualizándose inmediatamente.
-	modifier.state["charges"] = previous_charges + count
-	score_manager.add_bonus_gem_points_bonus(count)
+	modifier.state["charges"] = (
+		previous_charges + gained_charges
+	)
+
+	score_manager.add_bonus_gem_points_bonus(gained_charges)
 
 	_refresh_pending_upgrade_ui()
-
-
 
 
 func _on_score_manager_scoring_level_changed(
@@ -1854,6 +2139,7 @@ func _center_board_in_ui() -> void:
 	board.position = (
 		board_content_top_left
 		- Board.BOARD_OFFSET
+		+ Vector2(60, 0)
 	)
 
 
