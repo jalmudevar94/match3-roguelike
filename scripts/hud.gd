@@ -69,8 +69,11 @@ extends CanvasLayer
 @onready var scoring_level_feedback_label: Label = %ScoringLevelFeedbackLabel
 
 @onready var encounter_label: Label = %EncounterLabel
+@onready var encounter_progress: HBoxContainer = %EncounterProgress
 @onready var boss_title_label: Label = %BossTitleLabel
 @onready var boss_description_label: Label = %BossDescriptionLabel
+@onready var boss_status_label: Label = %BossStatusLabel
+@onready var boss_effect_type_label: Label = %BossEffectTypeLabel
 
 @onready var reward_buttons_container: VBoxContainer = %RewardButtonsContainer
 @onready var reward_buttons: Array[Button] = [
@@ -267,24 +270,118 @@ func set_match_score_multipliers(multipliers: Array[float]) -> void:
 		score_multiplier_labels[color_id].text = "x%.2f" % multipliers[color_id]
 
 
-func set_encounter(current_encounter: int, is_special: bool) -> void:
+func set_encounter(
+	current_encounter: int,
+	is_special: bool,
+	total_encounters: int
+) -> void:
+	encounter_label.text = "Encuentro %d / %d" % [
+		current_encounter,
+		total_encounters
+	]
+
 	if is_special:
-		encounter_label.text = "Encuentro %d — BOSS" % current_encounter
-	else:
-		encounter_label.text = "Encuentro %d" % current_encounter
+		encounter_label.text += " — BOSS"
+
+	_update_encounter_progress(current_encounter, total_encounters)
+
+
+func _update_encounter_progress(
+	current_encounter: int,
+	total_encounters: int
+) -> void:
+	for child in encounter_progress.get_children():
+		encounter_progress.remove_child(child)
+		child.queue_free()
+
+	var block: HBoxContainer
+
+	for encounter in range(1, total_encounters + 1):
+		if (encounter - 1) % 4 == 0:
+			block = HBoxContainer.new()
+			block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			block.add_theme_constant_override("separation", 2)
+			encounter_progress.add_child(block)
+
+		var indicator := ColorRect.new()
+		indicator.custom_minimum_size = Vector2(0, 14)
+		indicator.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		var is_boss: bool = encounter % 4 == 0
+
+		if encounter == current_encounter:
+			indicator.color = Color("#93B7F4")
+		elif encounter < current_encounter:
+			if is_boss:
+				indicator.color = Color("#C69B58")
+			else:
+				indicator.color = Color("#A1A1A1")
+		else:
+			if is_boss:
+				indicator.color = Color("#82633C")
+			else:
+				indicator.color = Color("#555555")
+
+		block.add_child(indicator)
 
 
 func set_block_boss(
 	title: String,
 	description: String,
-	is_active: bool
+	is_active: bool,
+	boss_encounter: int,
+	effects: Array[Dictionary]
 ) -> void:
 	if is_active:
-		boss_title_label.text = "BOSS: " + title
+		boss_status_label.text = "BOSS ACTIVO"
+		boss_status_label.add_theme_color_override(
+			"font_color", Color("#E59388")
+		)
 	else:
-		boss_title_label.text = "Próximo boss: " + title
+		boss_status_label.text = "PRÓXIMO BOSS · ENCUENTRO %d" % boss_encounter
+		boss_status_label.add_theme_color_override(
+			"font_color", Color("#DCB477")
+		)
 
+	boss_title_label.text = title
 	boss_description_label.text = description
+
+	_update_boss_effect_type(effects)
+
+
+func _update_boss_effect_type(effects: Array[Dictionary]) -> void:
+	boss_effect_type_label.hide()
+
+	if effects.is_empty():
+		return
+
+	var effect_type: int = effects[0].get("type", -1)
+	var effect_text: String
+	var effect_color: Color
+
+	match effect_type:
+		BossDefinition.BossEffectType.CASCADE_SCORE_MULTIPLIER:
+			effect_text = "PENALIZACIÓN"
+			effect_color = Color("#E59388")
+
+		BossDefinition.BossEffectType.REVERSE_GRAVITY:
+			effect_text = "REGLA ESPECIAL"
+			effect_color = Color("#93B7F4")
+
+		BossDefinition.BossEffectType.BOMB_REQUIRED_TRIGGERS:
+			effect_text = "CONDICIÓN"
+			effect_color = Color("#DCB477")
+
+		_:
+			effect_text = "EFECTO ESPECIAL"
+			effect_color = Color("#A1A1A1")
+
+	boss_effect_type_label.text = effect_text
+	boss_effect_type_label.add_theme_color_override(
+		"font_color", effect_color
+	)
+	boss_effect_type_label.show()
 
 
 func show_encounter_victory() -> void:

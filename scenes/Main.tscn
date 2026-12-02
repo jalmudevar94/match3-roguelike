@@ -199,20 +199,54 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_styles/panel = ExtResource("5_c01mt")
 
-[node name="EncounterVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel" unique_id=1489527796]
+[node name="EncounterMargin" type="MarginContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel" unique_id=1586407610]
 layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
-[node name="EncounterLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterVBox" unique_id=24068634]
+[node name="EncounterVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin" unique_id=1489527796]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EncounterLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=24068634]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 26
 
-[node name="BossTitleLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterVBox" unique_id=364413556]
+[node name="EncounterProgress" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=433127479]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HSeparator" type="HSeparator" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=889642819]
 layout_mode = 2
 
-[node name="BossDescriptionLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterVBox" unique_id=1651009336]
+[node name="BossStatusLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=1355063814]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "PRÓXIMO BOSS"
+
+[node name="BossTitleLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=364413556]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="BossEffectTypeLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=1894858579]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "PENALIZACIÓN"
+
+[node name="BossDescriptionLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=1651009336]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
 
 [node name="ShopPanel" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn" unique_id=1741846055]
 layout_mode = 2
@@ -254,6 +288,7 @@ theme_override_styles/panel = ExtResource("5_c01mt")
 layout_mode = 2
 
 [node name="NotesTitle" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox" unique_id=894996836]
+visible = false
 layout_mode = 2
 text = "NOTAS"
 

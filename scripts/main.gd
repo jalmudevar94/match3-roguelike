@@ -12,7 +12,7 @@ const COLOR_NAMES: Array[String] = [
 @export var starting_target_score: int = 300
 @export var target_score_increase: int = 10
 @export var starting_moves: int = 5
-@export var encounters_per_run: int = 21
+@export var encounters_per_run: int = 20
 
 @onready var board: Board = $Board
 @onready var hud = $HUD
@@ -208,13 +208,21 @@ func _start_encounter() -> void:
 	hud.set_scoring_levels(score_manager.get_scoring_levels())
 	hud.set_match_score_multipliers(score_manager.get_match_score_multipliers())
 	_update_reward_slots_ui()
-	hud.set_encounter(current_encounter, current_encounter_type == EncounterType.SPECIAL)
+	hud.set_encounter(current_encounter,current_encounter_type == EncounterType.SPECIAL,encounters_per_run)
+	
 	if block_boss != null:
+		var boss_encounter: int = current_encounter + (
+			(4 - current_encounter % 4) % 4
+		)
+
 		hud.set_block_boss(
 			block_boss.title,
 			block_boss.description,
-			current_encounter_type == EncounterType.SPECIAL
+			current_encounter_type == EncounterType.SPECIAL,
+			boss_encounter,
+			block_boss.effects
 		)
+
 	for i in range(run_state.modifier_slots.size()):
 		var modifier: ModifierInstance = run_state.modifier_slots[i]
 
@@ -863,7 +871,7 @@ func _continue_after_encounter() -> void:
 
 
 func _is_first_encounter_of_block() -> bool:
-	return (current_encounter - 1) % 3 == 0
+	return (current_encounter - 1) % 4 == 0
 
 
 func _generate_reward_options() -> Array[RewardDefinition]:
