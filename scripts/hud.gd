@@ -65,8 +65,28 @@ extends CanvasLayer
 	%YellowScoreMultiplierFeedback
 ]
 
-@onready var scoring_levels_label: Label = %ScoringLevelsLabel
-@onready var scoring_level_feedback_label: Label = %ScoringLevelFeedbackLabel
+@onready var notes_toggle_button: Button = %NotesToggleButton
+@onready var notes_content: VBoxContainer = %NotesContent
+
+@onready var scoring_level_labels: Array[Label] = [
+	%LevelM3,
+	%LevelM4,
+	%LevelM5,
+	%LevelL,
+	%LevelT,
+	%LevelCross,
+	%LevelBomb
+]
+
+@onready var scoring_level_feedback_labels: Array[Label] = [
+	%LevelM3Feedback,
+	%LevelM4Feedback,
+	%LevelM5Feedback,
+	%LevelLFeedback,
+	%LevelTFeedback,
+	%LevelCrossFeedback,
+	%LevelBombFeedback
+]
 
 @onready var encounter_label: Label = %EncounterLabel
 @onready var encounter_progress: HBoxContainer = %EncounterProgress
@@ -84,9 +104,19 @@ extends CanvasLayer
 ]
 @onready var restart_button: Button = %RestartButton
 
+@onready var shop_toggle_button: Button = %ShopToggleButton
+@onready var shop_body: MarginContainer = %ShopBody
+@onready var shop_items_container: HBoxContainer = %ShopItemsContainer
+@onready var shop_cover_button: Button = %ShopCoverButton
 @onready var coins_label: Label = %CoinsLabel
 @onready var coins_feedback_label: Label = %CoinsFeedbackLabel
 @onready var roll_button: Button = %RollButton
+@onready var roll_cost_label: Label = %RollCostLabel
+@onready var upgrade_reel_labels: Array[Label] = [
+	%ReelLabel0,
+	%ReelLabel1,
+	%ReelLabel2
+]
 @onready var upgrade_buttons: Array[Button] = [
 	%UpgradeButton0,
 	%UpgradeButton1,
@@ -125,18 +155,55 @@ const SCORING_SOURCE_NAMES: Array[String] = [
 	"BOMB"
 ]
 
+var scoring_level_feedback_tweens: Dictionary = {}
+var scoring_level_feedback_amounts: Dictionary = {}
 
 func _ready() -> void:
 	result_panel.visible = false
+
+	_configure_shop_size()
+
 	clear_upgrade_options()
+
+	shop_toggle_button.pressed.connect(_toggle_shop)
+	shop_cover_button.pressed.connect(_toggle_shop)
+
+	set_shop_open(false)
+	
+	notes_toggle_button.pressed.connect(_toggle_notes)
+	set_notes_open(false)
+
+
+func _configure_shop_size() -> void:
+	var required_height: float = (
+		shop_items_container.get_combined_minimum_size().y
+	)
+
+	shop_body.custom_minimum_size.y = maxf(
+		shop_body.custom_minimum_size.y,
+		required_height
+	)
+
+
+func set_notes_open(is_open: bool) -> void:
+	notes_content.visible = is_open
+
+	if is_open:
+		notes_toggle_button.text = "MIS NOTAS ▴"
+	else:
+		notes_toggle_button.text = "MIS NOTAS ▾"
+
+
+func _toggle_notes() -> void:
+	set_notes_open(not notes_content.visible)
 
 
 func set_score(current_score: int, target_score: int) -> void:
-	score_label.text = ("Puntuación: " + str(current_score) + " / " + str(target_score))
+	score_label.text = "%d / %d" % [current_score, target_score]
 
 
 func set_moves_remaining(moves_remaining: int) -> void:
-	moves_label.text = "Movimientos: " + str(moves_remaining)
+	moves_label.text = "%02d" % moves_remaining
 
 
 #func set_color_probabilities(probabilities: Array[float]) -> void:
@@ -231,38 +298,68 @@ func show_match_score_multiplier_feedback(color_id: int) -> void:
 
 
 func set_scoring_levels(levels: Dictionary) -> void:
-	var text: String = ""
-
 	for source in range(SCORING_SOURCE_NAMES.size()):
-		text += "%s: Lv.%d\n" % [
+		scoring_level_labels[source].text = "%s: Lv.%d" % [
 			SCORING_SOURCE_NAMES[source],
 			levels[source]
 		]
 
-	scoring_levels_label.text = text
-
 
 func show_scoring_level_feedback(source: int, amount: int) -> void:
-	if source < 0 or source >= SCORING_SOURCE_NAMES.size():
+	if source < 0 or source >= scoring_level_labels.size():
 		return
 
-	var level_text: String
+	if amount <= 0:
+		return
 
-	if amount == 1:
-		level_text = "+1 nivel"
-	else:
-		level_text = "+%d niveles" % amount
+	# Cancelar el feedback anterior de este mismo nivel.
+	if scoring_level_feedback_tweens.has(source):
+		scoring_level_feedback_tweens[source].kill()
 
-	scoring_level_feedback_label.text = "%s: %s" % [
-		SCORING_SOURCE_NAMES[source],
-		level_text
-	]
+	# Acumular incrementos consecutivos.
+	var total_amount: int = int(
+		scoring_level_feedback_amounts.get(source, 0)
+	) + amount
 
-	scoring_level_feedback_label.visible = true
+	scoring_level_feedback_amounts[source] = total_amount
 
-	await get_tree().create_timer(0.8).timeout
+	# Mostrar el incremento.
+	scoring_level_feedback_labels[source].text = (
+		"+%d" % total_amount
+	)
 
-	scoring_level_feedback_label.visible = false
+	# Resaltar el nivel actualizado.
+	scoring_level_labels[source].add_theme_color_override(
+		"font_color", Color("#A1D98A")
+	)
+
+	# Limpiar el feedback después de 0,8 segundos.
+	var tween: Tween = create_tween()
+	scoring_level_feedback_tweens[source] = tween
+
+	tween.tween_interval(0.8)
+	tween.tween_callback(
+		_clear_scoring_level_feedback.bind(source)
+	)
+
+
+func _clear_scoring_level_feedback(source: int) -> void:
+	scoring_level_feedback_labels[source].text = ""
+
+	scoring_level_labels[source].remove_theme_color_override(
+		"font_color"
+	)
+
+	scoring_level_feedback_amounts.erase(source)
+	scoring_level_feedback_tweens.erase(source)
+
+
+func clear_scoring_level_feedback() -> void:
+	for source in range(scoring_level_labels.size()):
+		if scoring_level_feedback_tweens.has(source):
+			scoring_level_feedback_tweens[source].kill()
+
+		_clear_scoring_level_feedback(source)
 
 
 func set_match_score_multipliers(multipliers: Array[float]) -> void:
@@ -275,7 +372,7 @@ func set_encounter(
 	is_special: bool,
 	total_encounters: int
 ) -> void:
-	encounter_label.text = "Encuentro %d / %d" % [
+	encounter_label.text = "%d / %d" % [
 		current_encounter,
 		total_encounters
 	]
@@ -478,16 +575,22 @@ func set_reward_slot(
 	if slot_index < 0 or slot_index >= reward_slots.size():
 		return
 
-	reward_slots[slot_index].set_reward_name(title)
-	reward_slots[slot_index].set_reward_tooltip(tooltip)
-	reward_slots[slot_index].set_reward_state(state_text)
+	reward_slots[slot_index].set_slot_content(
+		title,
+		tooltip,
+		state_text,
+		true
+	)
 
 
 func clear_reward_slots() -> void:
 	for slot in reward_slots:
-		slot.set_reward_name("VACÍO")
-		slot.set_reward_tooltip("")
-		slot.set_reward_state("")
+		slot.set_slot_content(
+			"",
+			"",
+			"",
+			false
+		)
 
 
 func show_reward_slot_feedback(slot_index: int, text: String) -> void:
@@ -527,32 +630,73 @@ func show_modifier_replacement_options(
 
 		button.show()
 
+func set_shop_open(is_open: bool) -> void:
+	shop_items_container.visible = is_open
+	shop_cover_button.visible = not is_open
+
+func _toggle_shop() -> void:
+	set_shop_open(not shop_items_container.visible)
+
 
 func set_coins(amount: int) -> void:
 	coins_label.text = "Monedas: %d" % amount
 
 
-func set_upgrade_roll_cost(cost: int, can_afford: bool) -> void:
-	roll_button.text = "Tirada (%d)" % cost
+func set_upgrade_roll_cost(
+	cost: int,
+	can_afford: bool
+) -> void:
+	var cost_text: String = "%d moneda%s" % [
+		cost,
+		"" if cost == 1 else "s"
+	]
+
+	roll_cost_label.text = cost_text
+
 	roll_button.disabled = not can_afford
+	roll_button.tooltip_text = "Coste: " + cost_text
+
+	shop_cover_button.text = (
+		"TIENDA\nAbrir tapa\nTirada: " + cost_text
+	)
 
 
-func set_upgrade_options(options: Array[RewardDefinition]) -> void:
-	for i in range(upgrade_buttons.size()):
-		var button := upgrade_buttons[i]
+func set_upgrade_options(
+	options: Array[RewardDefinition]
+) -> void:
+	clear_upgrade_options()
 
-		if i < options.size():
-			button.text = options[i].title
-			button.show()
-			button.disabled = false
-		else:
-			button.hide()
+	for i in range(mini(options.size(), upgrade_buttons.size())):
+		var option: RewardDefinition = options[i]
+		var button: Button = upgrade_buttons[i]
+		var reel_label: Label = upgrade_reel_labels[i]
+		var reel_panel: Control = reel_label.get_parent() as Control
+
+		reel_label.text = option.title
+
+		var tooltip: String = "%s\n%s" % [
+			option.title,
+			option.description
+		]
+
+		reel_panel.tooltip_text = tooltip
+		button.tooltip_text = tooltip
+		button.disabled = false
 
 
 func clear_upgrade_options() -> void:
-	for button in upgrade_buttons:
-		button.text = ""
-		button.hide()
+	for i in range(upgrade_buttons.size()):
+		var button: Button = upgrade_buttons[i]
+		var reel_label: Label = upgrade_reel_labels[i]
+		var reel_panel: Control = reel_label.get_parent() as Control
+
+		reel_label.text = "—"
+		reel_panel.tooltip_text = ""
+
+		button.text = "Elegir"
+		button.tooltip_text = ""
+		button.disabled = true
+		button.show()
 
 
 func show_coins_feedback(amount: int) -> void:

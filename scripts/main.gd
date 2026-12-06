@@ -202,6 +202,8 @@ func _start_encounter() -> void:
 	
 	hud.set_moves_remaining(moves_remaining)
 	hud.set_score(visible_score, current_target_score)
+	_update_upgrade_hud()
+	hud.set_shop_open(current_encounter > 1)
 	hud.set_color_probabilities(board.get_effective_color_probabilities())
 	hud.set_bonus_gem_chances(board.get_bonus_gem_chances())
 	hud.set_multi_gem_chances(board.get_multi_gem_chances())
@@ -265,6 +267,8 @@ func _finish_encounter(victory:bool) -> void:
 	is_finished = true
 	board.set_input_enabled(false)
 	current_reward_options.clear()
+
+	hud.set_shop_open(false)
 	
 	_print_encounter_score_summary(victory)
 	
@@ -842,6 +846,9 @@ func _continue_after_encounter() -> void:
 			board.reset_build()
 			score_manager.reset_build()
 			run_state.reset()
+
+			hud.set_notes_open(false)
+			hud.clear_scoring_level_feedback()
 			
 			_update_reward_slots_ui()
 

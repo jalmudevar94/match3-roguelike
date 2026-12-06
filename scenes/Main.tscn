@@ -105,30 +105,139 @@ mouse_filter = 2
 [node name="TopHUD" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer" unique_id=1230233435]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="ScoreLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=1243226758]
-unique_name_in_owner = true
+[node name="ScoreDisplay" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=537784221]
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_c01mt")
 
-[node name="MovesLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=1667208476]
-unique_name_in_owner = true
+[node name="ScoreVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/ScoreDisplay" unique_id=1347302824]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
 
-[node name="MovesFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=682536129]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(20, 0)
+[node name="ScoreTitle" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/ScoreDisplay/ScoreVBox" unique_id=508395041]
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PUNTUACIÓN"
+horizontal_alignment = 1
 
-[node name="CoinsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=701320719]
+[node name="ScoreLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/ScoreDisplay/ScoreVBox" unique_id=1243226758]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Monedas: 0"
+theme_override_font_sizes/font_size = 24
+text = "0 / 300"
+horizontal_alignment = 1
 
-[node name="CoinsFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=1418965881]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(20, 0)
+[node name="MovesDisplay" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=1859449601]
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_c01mt")
+
+[node name="MovesVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/MovesDisplay" unique_id=352763926]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="MovesTitle" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/MovesDisplay/MovesVBox" unique_id=768399376]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "MOVIMIENTOS"
+horizontal_alignment = 1
+
+[node name="MovesRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/MovesDisplay/MovesVBox" unique_id=1900248273]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="MovesSpacer" type="Control" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/MovesDisplay/MovesVBox/MovesRow" unique_id=1552523986]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MovesLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/MovesDisplay/MovesVBox/MovesRow" unique_id=1667208476]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "05"
+horizontal_alignment = 1
+
+[node name="MovesFeedbackContainer" type="MarginContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/MovesDisplay/MovesVBox/MovesRow" unique_id=1259101186]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MovesFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/MovesDisplay/MovesVBox/MovesRow/MovesFeedbackContainer" unique_id=682536129]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="EncounterDisplay" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD" unique_id=408106867]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_c01mt")
+
+[node name="EncounterDisplayMargin" type="MarginContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/EncounterDisplay" unique_id=89309925]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 4
+
+[node name="EncounterDisplayVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/EncounterDisplay/EncounterDisplayMargin" unique_id=812031412]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="EncounterHeader" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/EncounterDisplay/EncounterDisplayMargin/EncounterDisplayVBox" unique_id=615910102]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="EncounterTitle" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/EncounterDisplay/EncounterDisplayMargin/EncounterDisplayVBox/EncounterHeader" unique_id=1477922900]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 14
+text = "ENCUENTRO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EncounterLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/EncounterDisplay/EncounterDisplayMargin/EncounterDisplayVBox/EncounterHeader" unique_id=24068634]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 22
+text = "1 / 20"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EncounterProgress" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/TopHUD/EncounterDisplay/EncounterDisplayMargin/EncounterDisplayVBox" unique_id=433127479]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="MainRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer" unique_id=1118175527]
 layout_mode = 2
@@ -148,32 +257,28 @@ mouse_filter = 2
 
 [node name="RewardsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox" unique_id=494688775]
 layout_mode = 2
-text = "REWARDS"
+text = "EXPANSIONES"
 
 [node name="RewardsContainer" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox" unique_id=1139645769]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="RewardSlot0" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=1476522607 instance=ExtResource("5_vcsgt")]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 1
 
 [node name="RewardSlot1" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=797155361 instance=ExtResource("5_vcsgt")]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 1
 
 [node name="RewardSlot2" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=1823120338 instance=ExtResource("5_vcsgt")]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 1
 
 [node name="RewardSlot3" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RewardsPanel/RewardsVBox/RewardsContainer" unique_id=461501076 instance=ExtResource("5_vcsgt")]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 1
 
 [node name="CenterColumn" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow" unique_id=414309905]
 layout_mode = 2
@@ -210,20 +315,6 @@ theme_override_constants/margin_bottom = 8
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="EncounterLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=24068634]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-
-[node name="EncounterProgress" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=433127479]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="HSeparator" type="HSeparator" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=889642819]
-layout_mode = 2
-
 [node name="BossStatusLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/EncounterPanel/EncounterMargin/EncounterVBox" unique_id=1355063814]
 unique_name_in_owner = true
 layout_mode = 2
@@ -254,30 +345,189 @@ theme_override_styles/panel = ExtResource("5_c01mt")
 
 [node name="ShopVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel" unique_id=1748185549]
 layout_mode = 2
+theme_override_constants/separation = 3
 
-[node name="ShopTitle" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox" unique_id=1743209512]
+[node name="ShopBody" type="MarginContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox" unique_id=1937602641]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
-text = "TIENDA"
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
-[node name="ShopItemsContainer" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox" unique_id=419780036]
-layout_mode = 2
-
-[node name="RollButton" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer" unique_id=1259186446]
+[node name="ShopItemsContainer" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody" unique_id=693960989]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Tirada (1)"
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="UpgradeButton0" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer" unique_id=645797507]
+[node name="Reel0" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer" unique_id=853376711]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="ReelPanel0" type="Panel" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel0" unique_id=595498973]
+custom_minimum_size = Vector2(68, 56)
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("5_c01mt")
+
+[node name="ReelLabel0" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel0/ReelPanel0" unique_id=426648790]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 6
+max_lines_visible = 3
+
+[node name="UpgradeButton0" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel0" unique_id=645797507]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
+disabled = true
+text = "Elegir"
 
-[node name="UpgradeButton1" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer" unique_id=1451439196]
+[node name="Reel1" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer" unique_id=1989659871]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="ReelPanel1" type="Panel" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel1" unique_id=1622487142]
+custom_minimum_size = Vector2(68, 56)
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("5_c01mt")
+
+[node name="ReelLabel1" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel1/ReelPanel1" unique_id=272740278]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 6
+max_lines_visible = 3
+
+[node name="UpgradeButton1" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel1" unique_id=1451439196]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
+disabled = true
+text = "Elegir"
 
-[node name="UpgradeButton2" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer" unique_id=1412059866]
+[node name="Reel2" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer" unique_id=503433792]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="ReelPanel2" type="Panel" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel2" unique_id=205904718]
+custom_minimum_size = Vector2(68, 56)
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("5_c01mt")
+
+[node name="ReelLabel2" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel2/ReelPanel2" unique_id=41717039]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 6
+max_lines_visible = 3
+
+[node name="UpgradeButton2" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel2" unique_id=1412059866]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
+disabled = true
+text = "Elegir"
+
+[node name="ShopControls" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer" unique_id=368796124]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="RollCostLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/ShopControls" unique_id=636669628]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8627451, 0.7058824, 0.46666667, 1)
+theme_override_font_sizes/font_size = 14
+text = "1 moneda"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="RollButton" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/ShopControls" unique_id=1259186446]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Tirar"
+
+[node name="ShopToggleButton" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/ShopControls" unique_id=725551883]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Cerrar"
+
+[node name="ShopCoverButton" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody" unique_id=857283489]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Abrir tienda"
+
+[node name="ShopCoinsRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox" unique_id=1623247789]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="CoinsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopCoinsRow" unique_id=701320719]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8627451, 0.7058824, 0.46666667, 1)
+theme_override_font_sizes/font_size = 16
+text = "Monedas: 0"
+
+[node name="CoinsFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopCoinsRow" unique_id=1418965881]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 16
 
 [node name="NotesPanel" type="PanelContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn" unique_id=193123568]
 layout_mode = 2
@@ -286,247 +536,506 @@ theme_override_styles/panel = ExtResource("5_c01mt")
 
 [node name="NotesVBox" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel" unique_id=335101515]
 layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="NotesTitle" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox" unique_id=894996836]
-visible = false
+[node name="NotesToggleButton" type="Button" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox" unique_id=1192756982]
+unique_name_in_owner = true
 layout_mode = 2
-text = "NOTAS"
+theme_override_font_sizes/font_size = 16
+text = "MIS NOTAS ▾"
 
 [node name="NotesScroll" type="ScrollContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox" unique_id=1544774154]
 layout_mode = 2
 size_flags_vertical = 3
 
 [node name="NotesContent" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll" unique_id=991692658]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="LevelsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=1141765910]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "NIVELES"
+
+[node name="LevelsInfo" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=1951189523]
+layout_mode = 2
+
+[node name="LevelsColumns" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo" unique_id=84857478]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LinearLevels" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns" unique_id=837615140]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="M3Row" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels" unique_id=552243579]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LevelM3" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels/M3Row" unique_id=1876495349]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "M3: Lv.1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LevelM3Feedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels/M3Row" unique_id=1426371037]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="M4Row" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels" unique_id=658677051]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LevelM4" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels/M4Row" unique_id=791746545]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "M4: Lv.1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LevelM4Feedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels/M4Row" unique_id=2037145154]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="M5Row" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels" unique_id=793764059]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LevelM5" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels/M5Row" unique_id=565120986]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "M5: Lv.1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LevelM5Feedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/LinearLevels/M5Row" unique_id=455188216]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="NonLinearLevels" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns" unique_id=1647056387]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels" unique_id=1978004450]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LevelL" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels/LRow" unique_id=692351784]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "L: Lv.1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LevelLFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels/LRow" unique_id=927409095]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="TRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels" unique_id=732788989]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LevelT" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels/TRow" unique_id=1970355381]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "T: Lv.1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LevelTFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels/TRow" unique_id=1814268580]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="CrossRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels" unique_id=782555184]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LevelCross" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels/CrossRow" unique_id=934901702]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "CROSS: Lv.1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LevelCrossFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/NonLinearLevels/CrossRow" unique_id=632047992]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="BombLevels" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns" unique_id=1266197118]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="BombRow" type="HBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/BombLevels" unique_id=257132425]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LevelBomb" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/BombLevels/BombRow" unique_id=1424004836]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "BOMB: Lv.1"
+vertical_alignment = 1
+clip_text = true
+
+[node name="LevelBombFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo/LevelsColumns/BombLevels/BombRow" unique_id=993752436]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6313726, 0.8509804, 0.5411765, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="ColorLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=328245603]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "ESTADÍSTICAS DE COLORES"
 
 [node name="ColorStatsGrid" type="GridContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=2000212449]
 layout_mode = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
 columns = 9
 
 [node name="HeaderEmpty" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1266610640]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="HeaderProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1363345834]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "Prob."
 
 [node name="HeaderEmpty2" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1300475063]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="HeaderBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=261533615]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "BONUS"
 
 [node name="HeaderEmpty3" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1578387600]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="HeaderMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=142889263]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "MULTI"
 
 [node name="HeaderEmpty4" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1386662058]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="HeaderScore" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1369933938]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "SCORE"
 
 [node name="HeaderEmpty5" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1644619164]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="RedLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1444222511]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "Rojo"
 
 [node name="RedProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=91946789]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="RedProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1592117029]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="RedBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1757230521]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="RedBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1290373570]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="RedMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=581205000]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="RedMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=791117182]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="RedScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=277322638]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "x1.00"
 
 [node name="RedScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1704030096]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="GreenLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=115683712]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "Verde"
 
 [node name="GreenProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2117123244]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="GreenProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2116254556]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="GreenBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1707314482]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="GreenBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1845519680]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="GreenMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1975111502]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="GreenMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1484458014]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="GreenScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=845080140]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "x1.00"
 
 [node name="GreenScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1783868184]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="BlueLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2054316954]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "Azul"
 
 [node name="BlueProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=396734762]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="BlueProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1595872443]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="BlueBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=687413108]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="BlueBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=425748528]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="BlueMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=127118747]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="BlueMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=278780994]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="BlueScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2052147698]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "x1.00"
 
 [node name="BlueScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=742609991]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="YellowLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1020977174]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "Amarillo"
 
 [node name="YellowProbability" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=2073815346]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="YellowProbabilityFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=342039154]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="YellowBonus" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=120536218]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="YellowBonusFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1430814831]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="YellowMulti" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1568250659]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "0%"
 
 [node name="YellowMultiFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=787237785]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="YellowScoreMultiplier" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=1664457628]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 14
 text = "x1.00"
 
 [node name="YellowScoreMultiplierFeedback" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorStatsGrid" unique_id=482087541]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
-
-[node name="ColorLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=328245603]
-visible = false
-layout_mode = 2
-text = "COLORES"
+theme_override_font_sizes/font_size = 14
 
 [node name="ColorsInfo" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=379503113]
 visible = false
@@ -541,21 +1050,6 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="MultiProbabilitiesLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/ColorsInfo" unique_id=176814547]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="LevelsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=1141765910]
-layout_mode = 2
-text = "NIVELES"
-
-[node name="LevelsInfo" type="VBoxContainer" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent" unique_id=1951189523]
-layout_mode = 2
-
-[node name="ScoringLevelsLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo" unique_id=26633291]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="ScoringLevelFeedbackLabel" type="Label" parent="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/NotesPanel/NotesVBox/NotesScroll/NotesContent/LevelsInfo" unique_id=3803489]
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -588,7 +1082,7 @@ layout_mode = 2
 [connection signal="pressed" from="HUD/ResultPanel/VBoxContainer/RewardButtonsContainer/RewardButton1" to="HUD" method="_on_reward_button_1_pressed"]
 [connection signal="pressed" from="HUD/ResultPanel/VBoxContainer/RewardButtonsContainer/RewardButton2" to="HUD" method="_on_reward_button_2_pressed"]
 [connection signal="pressed" from="HUD/ResultPanel/VBoxContainer/RewardButtonsContainer/RewardButton3" to="HUD" method="_on_reward_button_3_pressed"]
-[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer/RollButton" to="HUD" method="_on_roll_button_pressed"]
-[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer/UpgradeButton0" to="HUD" method="_on_upgrade_button_0_pressed"]
-[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer/UpgradeButton1" to="HUD" method="_on_upgrade_button_1_pressed"]
-[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopItemsContainer/UpgradeButton2" to="HUD" method="_on_upgrade_button_2_pressed"]
+[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel0/UpgradeButton0" to="HUD" method="_on_upgrade_button_0_pressed"]
+[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel1/UpgradeButton1" to="HUD" method="_on_upgrade_button_1_pressed"]
+[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/Reel2/UpgradeButton2" to="HUD" method="_on_upgrade_button_2_pressed"]
+[connection signal="pressed" from="HUD/GameUI/MarginContainer/VBoxContainer/MainRow/RightColumn/ShopPanel/ShopVBox/ShopBody/ShopItemsContainer/ShopControls/RollButton" to="HUD" method="_on_roll_button_pressed"]

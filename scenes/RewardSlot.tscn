@@ -3,25 +3,79 @@
 [ext_resource type="Script" uid="uid://b1lwdhnvur2kn" path="res://scripts/reward_slot.gd" id="1_gsi2v"]
 
 [node name="RewardSlot" type="PanelContainer" unique_id=137419872]
-custom_minimum_size = Vector2(160, 90)
+custom_minimum_size = Vector2(160, 116)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 1
 script = ExtResource("1_gsi2v")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=529893117]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="RewardName" type="Label" parent="VBoxContainer" unique_id=1849195459]
-unique_name_in_owner = true
+[node name="CartdrigePanel" type="Panel" parent="VBoxContainer" unique_id=315196502]
+custom_minimum_size = Vector2(0, 42)
+clip_contents = true
 layout_mode = 2
+mouse_filter = 2
 
-[node name="RewardState" type="Label" parent="VBoxContainer" unique_id=1359725775]
+[node name="RewardName" type="Label" parent="VBoxContainer/CartdrigePanel" unique_id=1849195459]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 2.0
+offset_right = -6.0
+offset_bottom = -2.0
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 6
+max_lines_visible = 2
 
-[node name="FeedbackLabel" type="Label" parent="VBoxContainer" unique_id=671150839]
-unique_name_in_owner = true
+[node name="DisplayPanel" type="Panel" parent="VBoxContainer" unique_id=648402342]
+custom_minimum_size = Vector2(0, 62)
+clip_contents = true
 layout_mode = 2
+mouse_filter = 2
+
+[node name="RewardState" type="Label" parent="VBoxContainer/DisplayPanel" unique_id=1359725775]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_left = 6.0
+offset_top = 2.0
+offset_right = -6.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 6
+max_lines_visible = 2
+
+[node name="FeedbackLabel" type="Label" parent="VBoxContainer/DisplayPanel" unique_id=671150839]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -22.0
+offset_right = -6.0
+offset_bottom = -2.0
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 6
+max_lines_visible = 1
